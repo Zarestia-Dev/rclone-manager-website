@@ -57,14 +57,39 @@ describe('Downloads', () => {
     http.verify();
   });
 
-  it('shows fallback platforms when the release request fails', async () => {
+  it('ignores pre-releases even when they are the newest release', async () => {
     const fixture = TestBed.createComponent(Downloads);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
 
     http
       .expectOne(RELEASES_URL)
-      .flush('nope', { status: 500, statusText: 'Server Error' });
+      .flush([
+        {
+          ...RELEASE,
+          tag_name: 'v1.1.0-beta.1',
+          published_at: '2026-02-01T00:00:00Z',
+          prerelease: true,
+        },
+        RELEASE,
+      ]);
+    http.expectOne(CHANGELOG_URL).flush(CHANGELOG);
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain('Current Version: v1.0.0');
+    expect(text).not.toContain('v1.1.0-beta.1');
+    http.verify();
+  });
+
+  it('shows fallback platforms when the release request fails', async () => {
+    const fixture = TestBed.createComponent(Downloads);
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+
+    http.expectOne(RELEASES_URL).flush('nope', { status: 500, statusText: 'Server Error' });
     http.expectOne(CHANGELOG_URL).flush('');
 
     await fixture.whenStable();

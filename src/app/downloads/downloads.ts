@@ -70,12 +70,11 @@ export class Downloads {
   protected readonly mode = computed(() => this.modeService.currentMode());
   protected readonly changelogVersions = computed(
     () =>
-      this.changelogResource.value() ??
-      (this.changelogResource.error() ? FALLBACK_CHANGELOG : []),
+      this.changelogResource.value() ?? (this.changelogResource.error() ? FALLBACK_CHANGELOG : []),
   );
 
   private readonly filteredReleases = computed(() => {
-    const releases = this.releasesResource.value() ?? [];
+    const releases = (this.releasesResource.value() ?? []).filter((release) => !release.prerelease);
     const filtered =
       this.mode() === 'server'
         ? releases.filter((release) => isServerRelease(release))
