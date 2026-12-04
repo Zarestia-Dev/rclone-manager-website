@@ -1,25 +1,19 @@
-import { Component, inject, afterNextRender, signal, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Navbar } from './core/components/navbar/navbar';
-import { Footer } from './core/components/footer/footer';
-import { DebugService } from './core/services/debug.service';
+import { Navbar } from './layout/navbar/navbar';
+import { Footer } from './layout/footer/footer';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, Navbar, Footer],
   templateUrl: './app.html',
   styleUrl: './app.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  private debugService = inject(DebugService);
-
-  title = 'RClone Manager';
-  readonly loaded = signal(false);
+  protected readonly loaded = signal(false);
 
   constructor() {
-    afterNextRender(() => {
-      this.loaded.set(true);
-    });
+    afterNextRender(() => this.loaded.set(true));
   }
 }

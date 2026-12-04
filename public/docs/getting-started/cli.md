@@ -8,12 +8,44 @@ RClone Manager supports a wide range of command-line arguments and environment v
 
 The path options are available in both the desktop and server builds. `--tray` is only compiled into native builds with tray support; the pure server does not accept it.
 
-| Argument / Flag      | Environment Variable       | Description                                                                               |
-| :------------------- | :------------------------- | :---------------------------------------------------------------------------------------- |
-| `--data-dir <PATH>`  | `RCLONE_MANAGER_DATA_DIR`  | Custom path to the application data directory (stores databases, settings, and binaries). |
-| `--cache-dir <PATH>` | `RCLONE_MANAGER_CACHE_DIR` | Custom path to the application session cache.                                             |
-| `--logs-dir <PATH>`  | `RCLONE_MANAGER_LOG_DIR`   | Custom path to the application runtime logs folder.                                       |
-| `--tray`             | _(N/A)_                    | **(Native tray builds only)** Starts or enables the system tray.                          |
+| Argument / Flag      | Environment Variable       | Description                                                                                      |
+| :------------------- | :------------------------- | :----------------------------------------------------------------------------------------------- |
+| `--data-dir <PATH>`  | `RCLONE_MANAGER_DATA_DIR`  | Custom path to the application data directory (stores databases, settings, and binaries).        |
+| `--cache-dir <PATH>` | `RCLONE_MANAGER_CACHE_DIR` | Custom path to the application session cache.                                                    |
+| `--logs-dir <PATH>`  | `RCLONE_MANAGER_LOG_DIR`   | Custom path to the application runtime logs folder.                                              |
+| `--tray`             | _(N/A)_                    | **(Native tray builds only)** Starts or enables the system tray.                                 |
+| `--print-paths`      | _(N/A)_                    | Prints the data, cache and logs folders in use, then exits.                                      |
+| `-V, --version`      | _(N/A)_                    | Prints the version, the system and the build (compiler, target, features, web view), then exits. |
+
+### Finding the Folders
+
+`--print-paths` prints the folders the app is using and exits, so you can find the settings and the logs of any installation (portable, Flatpak, a custom `--data-dir`):
+
+```text
+data:  /home/user/.local/share/com.rclone.manager
+cache: /home/user/.cache/com.rclone.manager
+logs:  /home/user/.cache/com.rclone.manager/logs
+```
+
+It creates nothing and works while the app is running, so it can be used in a bug report or a script.
+
+### Version Output
+
+`rclone-manager --version` prints what a bug report needs, in the shape of `rclone --version`:
+
+```text
+rclone-manager v0.3.8
+- os/version: CachyOS Linux rolling (64 bit)
+- os/kernel: 7.3.6-1-cachyos (x86_64)
+- os/type: linux
+- os/arch: x86_64
+- rust/version: 1.99.0
+- rust/target: x86_64-unknown-linux-gnu
+- rust/features: desktop, notifications, tray, tray-gtk
+- webview/version: 2.54.3
+```
+
+The server prints the same without the `webview/version` line. Nothing else starts: no window, no engine.
 
 ### Path Precedence Hierarchy
 
@@ -55,14 +87,16 @@ rclone-manager --send-to-remote "GoogleDrive:" --send-to-path "ServerBackups" "/
 
 These parameters configure network binding, authentication, and TLS encryption, and are **only** compiled into the server (`rclone-manager-server`).
 
-| Argument / Flag     | Environment Variable      | Default   | Description                                            |
-| :------------------ | :------------------------ | :-------- | :----------------------------------------------------- |
-| `-H, --host <IP>`   | `RCLONE_MANAGER_HOST`     | `0.0.0.0` | Network interface IP address the server binds to.      |
-| `-p, --port <PORT>` | `RCLONE_MANAGER_PORT`     | `8080`    | TCP port the server listens on.                        |
-| `-u, --user <NAME>` | `RCLONE_MANAGER_USER`     | _(None)_  | Username for Basic Authentication (requires password). |
-| `--pass <PASS>`     | `RCLONE_MANAGER_PASS`     | _(None)_  | Password for Basic Authentication (requires username). |
-| `--tls-cert <PATH>` | `RCLONE_MANAGER_TLS_CERT` | _(None)_  | Path to the TLS/SSL certificate `.pem` file.           |
-| `--tls-key <PATH>`  | `RCLONE_MANAGER_TLS_KEY`  | _(None)_  | Path to the TLS/SSL private key `.pem` file.           |
+| Argument / Flag     | Environment Variable      | Default     | Description                                                                                                                          |
+| :------------------ | :------------------------ | :---------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `-H, --host <IP>`   | `RCLONE_MANAGER_HOST`     | `127.0.0.1` | Network interface IP address the server binds to. Only this computer can connect unless you give another address, such as `0.0.0.0`. |
+| `-p, --port <PORT>` | `RCLONE_MANAGER_PORT`     | `8080`      | TCP port the server listens on.                                                                                                      |
+| `-u, --user <NAME>` | `RCLONE_MANAGER_USER`     | _(None)_    | Username for Basic Authentication (requires password).                                                                               |
+| `--pass <PASS>`     | `RCLONE_MANAGER_PASS`     | _(None)_    | Password for Basic Authentication (requires username).                                                                               |
+| `--tls-cert <PATH>` | `RCLONE_MANAGER_TLS_CERT` | _(None)_    | Path to the TLS/SSL certificate `.pem` file.                                                                                         |
+| `--tls-key <PATH>`  | `RCLONE_MANAGER_TLS_KEY`  | _(None)_    | Path to the TLS/SSL private key `.pem` file.                                                                                         |
+
+The Docker image sets `RCLONE_MANAGER_HOST=0.0.0.0` so that the published port is reachable, and the systemd service listens on every address as well. Started by hand, by the Start menu or at login, the server accepts connections from this computer only; to reach it from another device start it with `--host 0.0.0.0` and set `--user` and `--pass`.
 
 ### Basic Auth Example
 
@@ -88,6 +122,23 @@ username and password; TLS requires both certificate and key.
 
 ---
 
+## [[icon:tune.primary]] Settings From the Environment
+
+From version 0.3.8, any setting can be overridden for one run with a variable named `RCLONE_MANAGER_<CATEGORY>_<KEY>` (uppercase, the setting's category and key from `settings.json` joined by `_`). It is meant for servers and containers, where editing the settings file is awkward.
+
+```bash
+RCLONE_MANAGER_DEVELOPER_LOG_LEVEL=debug rclone-manager-server
+RCLONE_MANAGER_CORE_RCLONE_BINARY=/usr/bin/rclone rclone-manager-server
+RCLONE_MANAGER_GENERAL_TRAY_ENABLED=false rclone-manager
+```
+
+- The variable wins over the saved value for as long as it is set. It is never written to the settings file, and removing it brings the saved value back. Changing the setting in the app changes the saved value, not the override.
+- Switches take `true` or `false`, numbers a number, and lists a JSON array (for example `RCLONE_MANAGER_CORE_RCLONE_ADDITIONAL_FLAGS='["--fast-list"]'`). Text is taken as it is.
+- A value that the setting does not accept (a log level that does not exist, a number out of range) is ignored and reported once in the log; the saved value stays in effect.
+- Settings that hold secrets cannot be overridden, and the variables above that have their own name (`RCLONE_MANAGER_HOST`, `RCLONE_MANAGER_DATA_DIR`, …) keep their meaning.
+
+---
+
 ## [[icon:settings.primary]] Environment-Only Variables
 
 These variables have no command-line flag. For the two vault variables, empty values count as unset, so a Compose entry such as `RCLONE_MANAGER_VAULT_PASSWORD=${VAULT_PASSWORD}` does not stop the app when the host variable is missing.
@@ -96,6 +147,6 @@ These variables have no command-line flag. For the two vault variables, empty va
 | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `RCLONE_MANAGER_VAULT_PASSWORD`                                        | Master password that unlocks the configuration vault at startup, so a protected installation starts without anyone typing it.                                                                |
 | `RCLONE_MANAGER_VAULT_PASSWORD_FILE`                                   | Path to a file that holds that password (for example a Docker or systemd secret). It is used only when `RCLONE_MANAGER_VAULT_PASSWORD` is unset or empty. Prefer it over the variable above. |
-| `RCLONE_MANAGER_SECRET`, `RCLONE_MANAGER_SECRET_PATH`, `…_SECRET_FILE` | Master key or key file for the encrypted credential store of the server. See **Secret Management** in the [server configuration](../platform/configuration-server.md).          |
+| `RCLONE_MANAGER_SECRET`, `RCLONE_MANAGER_SECRET_PATH`, `…_SECRET_FILE` | Master key or key file for the encrypted credential store of the server. See **Secret Management** in the [server configuration](../platform/configuration-server.md).                       |
 | `RCLONE_MANAGER_DISABLE_UPDATES`                                       | Set to `1` or `true` to keep release checks but turn off in-app installation. See [Updates](updates.md).                                                                                     |
 | `RCLONE_MANAGER_INSTALLATION_TYPE`                                     | Declares how the app is deployed (for example `container`) so it does not try to replace its own executable. Docker and Podman are detected automatically. See [Updates](updates.md).        |

@@ -176,25 +176,28 @@ and start it:
 /opt/rclone-manager/rclone-manager-server --host 127.0.0.1 --port 8080
 ```
 
-The server has no Tauri updater. When its executable is in a
-location your user owns and can write, the application can update itself;
-otherwise replace the executable. Rclone itself must be available or installed
+When its executable is in a location your user owns and can write, the
+application can update itself from the signed release; otherwise replace the
+executable. Rclone itself must be available or installed
 through the application's engine setup.
 
 ## [[icon:download.primary]] Server packages
 
 Each release also has the server as packages for desktop machines:
 
-| Package       | File                                                      | Installs for     |
-| ------------- | --------------------------------------------------------- | ---------------- |
-| DEB           | `RClone.Manager.Server_<version>_<amd64\|arm64>.deb`      | All users        |
-| RPM           | `RClone.Manager.Server-<version>-1.<x86_64\|aarch64>.rpm` | All users        |
-| Windows setup | `RClone.Manager.Server_<version>_<x64\|arm64>-setup.exe`  | The current user |
-| Windows MSI   | `RClone.Manager.Server_<version>_<x64\|arm64>_en-US.msi`  | All users        |
+| Package       | File                                                              | Installs for     |
+| ------------- | ----------------------------------------------------------------- | ---------------- |
+| DEB           | `RClone.Manager.Server_<version>_<amd64\|arm64>.deb`              | All users        |
+| RPM           | `RClone.Manager.Server-<version>-1.<x86_64\|aarch64>.rpm`         | All users        |
+| Arch package  | `RClone.Manager.Server-<version>-1-<x86_64\|aarch64>.pkg.tar.zst` | All users        |
+| Windows setup | `RClone.Manager.Server_<version>_<x64\|arm64>-setup.exe`          | The current user |
+| Windows MSI   | `RClone.Manager.Server_<version>_<x64\|arm64>_en-US.msi`          | All users        |
 
-They add a menu entry and update from inside the app: the DEB and RPM through
-`pkexec`, which asks for the administrator password in the desktop session; the
-setup without administrator rights; the MSI with administrator approval each time.
+They add a menu entry and update from inside the app: the DEB, RPM and Arch
+package through `pkexec`, which asks for the administrator password in the desktop
+session (or a `sudo` password dialog where no polkit agent runs); the setup without
+administrator rights; the MSI with administrator approval each time. The AUR package
+`rclone-manager-server` repackages the Arch package and updates the same way.
 
 ### Moving from RClone Manager Headless
 
@@ -228,11 +231,9 @@ Because the service user owns the executable and its directory, the application
 can update itself. An executable owned by root (for example in `/usr/bin`)
 disables in-app updates; replace it manually instead.
 
-After a self-update the service keeps its main PID: the original process stays as
-the parent of the updated server until the service stops, so `systemctl status`
-lists two processes. A small hidden `.rcman-update-…` folder next to the
-executable goes away when the service stops. See [Updates](updates.md) for how
-the automatic rollback works.
+After a self-update the server restarts itself in place with the same arguments and
+keeps its main PID, so the service manager keeps tracking it. See
+[Updates](updates.md) for what each installation does.
 
 Create `/etc/systemd/system/rclone-manager-server.service`:
 

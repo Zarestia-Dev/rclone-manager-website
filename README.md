@@ -2,7 +2,7 @@
 
 Official website for RClone Manager – docs, downloads, and project info.
 
-Built with Angular 21 and Angular Material, featuring the same custom Adwaita theme from the desktop application.
+Built with Angular 22 and Angular Material, featuring the same custom Adwaita theme from the desktop application.
 
 ## 🚀 Live Site
 
@@ -10,18 +10,18 @@ Visit: [https://hakanismail.info/zarestia/rclone-manager/docs/](https://hakanism
 
 ## 📦 Features
 
-- **Modern Angular 21** with standalone components
+- **Modern Angular 22** with standalone components, signals and zoneless change detection
 - **Angular Material** with custom Adwaita theme
 - **Fully responsive** design (mobile, tablet, desktop)
-- **Smooth animations** and transitions
 - **Lazy-loaded routes** for optimal performance
-- **GitHub Pages** deployment via GitHub Actions
+- **GitHub releases and changelog** integration with offline fallbacks
+- **Vitest** unit tests with jsdom
 
 ## 🛠️ Development
 
 ### Prerequisites
 
-- Node.js 20.x or higher
+- Node.js 22.x (see `.nvmrc`)
 - npm 10.x or higher
 
 ### Installation
@@ -44,7 +44,25 @@ Navigate to `http://localhost:4200/`. The application will automatically reload 
 npm run build
 ```
 
-Build artifacts will be stored in the `dist/` directory.
+Build artifacts will be stored in the `dist/cloudflare` directory.
+
+### Tests
+
+The project uses Angular's unit-test builder with the Vitest runner and jsdom. Global test
+providers live in `src/test-providers.ts`; the jsdom `matchMedia` stub lives in
+`src/test-setup.ts`.
+
+```bash
+npm test              # run once
+npm run test:watch    # watch mode
+npm run test:coverage # coverage report
+```
+
+### Lint
+
+```bash
+npm run lint
+```
 
 ### Publish to GitHub Pages
 
@@ -54,17 +72,29 @@ ng deploy --repo=https://github.com/Zarestia-Dev/rclone-manager.git
 
 ## 📁 Project Structure
 
+The layout follows the
+[Angular style guide](https://angular.dev/style-guide#project-structure): code is organized
+by feature area, tests sit next to the code they cover, and shared code is limited to
+cross-feature concerns.
+
 ```
-src/
-├── app/
-│   ├── components/       # Reusable components (navbar, hero, features, footer)
-│   ├── pages/           # Page components (home, docs, downloads, faq, contact)
-│   ├── app.routes.ts    # Route configuration
-│   └── app.ts           # Root component
-├── animations.scss       # Animation utilities
-├── custom-theme.scss     # Material theme from desktop app
-└── index.html           # HTML template
+src/app/
+├── app.config.ts        # Application providers (router, HTTP, zoneless)
+├── app.routes.ts        # Lazy-loaded routes
+├── app.ts / .html / .scss
+├── core/                # App-wide singletons (theme, mode, viewport, debug)
+├── layout/              # App shell: navbar, footer, theme toggle
+├── shared/              # Cross-feature code: GitHub API, navigation data, styles
+├── home/                # Landing page (hero, features, animated logo)
+├── docs/                # Documentation viewer, search and markdown rendering
+├── downloads/           # Release downloads and changelog
+├── roadmap/             # Roadmap board
+├── community/           # Contributors and translation info
+└── not-found/           # 404 page
 ```
+
+Each component keeps its `.ts`, `.html` and `.scss` files together, and each feature owns
+the services and pure helpers it needs.
 
 ## 🎨 Theme
 
@@ -95,7 +125,7 @@ Documentation is managed via Markdown files in the `public/docs/` directory.
 
 ### Static Pages
 
-For other pages, edit the corresponding components in `src/app/pages/`.
+For other pages, edit the corresponding component in `src/app/<feature>/`.
 
 ## 📄 License
 

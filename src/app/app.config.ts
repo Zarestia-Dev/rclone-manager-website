@@ -1,11 +1,15 @@
 import {
   ApplicationConfig,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
+  inject,
 } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { routes } from './routes';
+import { environment } from '../environments/environment';
+import { routes } from './app.routes';
+import { DebugService } from './core/debug.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,5 +23,13 @@ export const appConfig: ApplicationConfig = {
         anchorScrolling: 'enabled',
       }),
     ),
+    // The right-click debug menu is a development aid only.
+    ...(!environment.production
+      ? [
+          provideAppInitializer(() => {
+            inject(DebugService);
+          }),
+        ]
+      : []),
   ],
 };

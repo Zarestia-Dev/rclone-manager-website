@@ -62,8 +62,9 @@ _You can find all available icon names on the [Material Symbols & Icons](https:/
 
 If you're looking to contribute code to the frontend:
 
-- We use **Angular 21** with standalone components.
+- We use **Angular 22** with standalone components, signals and zoneless change detection.
 - Styling is done via **Vanilla CSS/SCSS** with a custom Adwaita theme.
+- Tests use **Vitest** through Angular's unit-test builder. Run `npm test` before opening a pull request, and add a spec next to any pure logic you change.
 - Follow the existing project structure and coding style.
 
 ## 🤝 Community

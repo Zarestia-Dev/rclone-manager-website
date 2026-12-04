@@ -259,7 +259,7 @@ binds; elsewhere the process relaunches after the listener has stopped.
 | `services/initialization`         | Phased startup and full system refresh after a settings change                         |
 | `services/lifecycle`              | Startup, exit, shutdown, update scheduling and the Android keep-alive                  |
 | `services/bridge`                 | Event bridge and sinks                                                                 |
-| `services/updates`                | Application update discovery, download, installation and rollback                      |
+| `services/updates`                | Application update discovery, signed-catalog verification, download and installation   |
 | `services/power`                  | Platform power operations and supported sleep inhibition                               |
 
 `RcloneTransport` separates operations from their engine connection. HTTP
@@ -283,24 +283,32 @@ that need review.
 
 ## Application updates
 
-Three installers share one state machine in `services/updates`, and the host picks
-the one that applies:
+One state machine in `services/updates` installs every update, from the signed
+catalog (`updater.json`) that each release carries. Tauri's own updater is not used.
+The host reports how the build was installed and the update policy picks the
+installer:
 
 ```mermaid
 flowchart TD
-    Check["Release check and update policy"] --> Policy{"Host update method"}
-    Policy -- "Binary" --> Signed["Signed portable or server ZIP, replaced by a supervisor with startup receipt and rollback"]
-    Policy -- "Tauri" --> Tauri["Tauri updater: signed latest.json, native installer"]
+    Check["Release check and update policy"] --> Policy{"Installation kind"}
+    Policy -- "Portable, server, AppImage" --> Binary["Signed ZIP or AppImage, replaced in place"]
+    Policy -- "macOS app" --> Bundle["Signed app ZIP, whole bundle replaced; macOS asks for the password only when the folder is not the user's"]
+    Policy -- "DEB, RPM, Arch, AUR" --> Package["Signed package, installed with dpkg, rpm or pacman as root through pkexec or sudo -A"]
+    Policy -- "Windows setup, MSI" --> Installer["Signed installer, started once the app has exited"]
     Policy -- "Android" --> Apk["Verified APK handed to Android's installer"]
-    Policy -- "None" --> External["Announce only: AUR, Flatpak, Docker"]
+    Policy -- "None" --> External["Announce only: Flatpak, Docker"]
 ```
 
-The portable and server build verify a signed manifest and payload, keep the
-original executable, run the new build under a supervisor and keep it only after it
-confirms its startup; otherwise they restore the original. On Unix the supervisor
-is the original process (same PID), which keeps service managers and containers
-working. Tauri builds use the native updater for installers, AppImages, DEB and RPM,
-and Android verifies the APK's package, version code and signers before the system
+The catalog's signature, then the selected entry's manifest (version, kind, target,
+size and SHA-256) and the payload's own signature are verified before anything is
+installed; an entry for another version, kind or target is refused. The kind comes
+from what the build was bundled as and, for Linux packages, from the package manager
+that owns the executable: pacman owning a DEB build means the Arch or AUR package. A
+package is installed only when its own manager owns the executable. The new build
+replaces the old one in place and the app restarts with the arguments it was started
+with; there is no supervisor and no rollback. Administrator rights are asked for by
+the operating system and never by the app, so no password crosses the app, IPC or
+HTTP. Android verifies the APK's package, version code and signers before the system
 installer asks for confirmation. Release asset names are a contract between the
 release workflows, the update manifest script, the Rust updater and the website's
 downloads page, so they change together. Rclone engine updates have their own

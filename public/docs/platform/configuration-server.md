@@ -10,7 +10,7 @@ Both the pure server and the native tray-enabled server accept the network and p
 
 | Feature                 | Flag (Binary/Service)             | Environment Variable                 | Default     |
 | :---------------------- | :-------------------------------- | :----------------------------------- | :---------- |
-| **Host IP**             | `--host <IP>`                     | `RCLONE_MANAGER_HOST`                | `0.0.0.0`   |
+| **Host IP**             | `--host <IP>`                     | `RCLONE_MANAGER_HOST`                | `127.0.0.1` |
 | **Port**                | `--port <PORT>`                   | `RCLONE_MANAGER_PORT`                | `8080`      |
 | **Username**            | `--user <NAME>`                   | `RCLONE_MANAGER_USER`                | _(None)_    |
 | **Password**            | `--pass <PASS>`                   | `RCLONE_MANAGER_PASS`                | _(None)_    |
@@ -51,7 +51,7 @@ paths when moving an existing installation.
 
 ### Network & Authentication
 
-- **Host IP**: `0.0.0.0` listens on all interfaces (remote access); `127.0.0.1` restricts access to the local machine.
+- **Host IP**: `127.0.0.1`, the default, restricts access to this computer; `0.0.0.0` listens on all interfaces (remote access), so set a username and password with it. The Docker image sets `0.0.0.0` itself.
 - **Username & Password**: Enable Basic Authentication. Both must be set. Give the password through `RCLONE_MANAGER_PASS` (an owner-only file or `.env`), not `--pass`: command-line arguments are visible to every user through `ps`.
 
 ### Security (HTTPS/TLS)
@@ -132,16 +132,21 @@ The server answers `GET /health` without authentication. The image checks it eve
 
 ### [[icon:link.primary]] Remote Authentication (OAuth & Port 53682)
 
-When setting up cloud providers that require browser-based OAuth authentication (e.g. Google Drive, OneDrive, Dropbox), Rclone launches a temporary web server on `127.0.0.1:53682` to receive the authorization token callback.
+When you add a cloud provider that signs in through a browser (e.g. Google Drive, OneDrive, Dropbox), rclone starts a temporary sign-in server on `127.0.0.1:53682` and waits for the provider to send the browser back to it.
 
-> [!WARNING]
-> **Why Bridge Mode Fails with `NS_ERROR_NET_EMPTY_RESPONSE`:**
-> Rclone strictly binds its temporary OAuth server to the container's internal loopback (`127.0.0.1:53682`). When using standard Docker bridge port mapping (`-p 53682:53682`), incoming connections arrive at the container's virtual ethernet interface (`eth0`), where the kernel refuses the connection.
+The app shows a sign-in card with the provider's own sign-in page. Open it with **Open Link**, or copy it with **Copy Link** to a browser on any device, and sign in. The provider then sends the browser to an address such as `http://localhost:53682/?state=…&code=…`, which does not load on a device other than the one rclone runs on. Copy that address from the browser's address bar, paste it under **Signing in on another device?** and press **Finish sign-in**: the app hands it to rclone, which completes the sign-in.
 
-#### Recommended Solutions for OAuth:
+This works in bridge mode with no extra ports, and also with a remote rclone on another machine. An address from an earlier sign-in attempt is refused.
 
-1. **Host Network Mode (Recommended on Linux)**:
-   Run the container with `network_mode: host` (or `--net=host`). The container directly shares the host network, making `http://127.0.0.1:53682` accessible directly in your host browser:
+> [!NOTE]
+> Publishing `-p 53682:53682` does not help: rclone binds its sign-in server to the container's own loopback (`127.0.0.1:53682`), and connections that arrive through a port mapping reach the container's `eth0`, where nothing listens.
+
+#### Signing in without pasting the address
+
+If you would rather have the browser finish the sign-in by itself, it has to reach rclone's `127.0.0.1:53682`:
+
+1. **Host Network Mode (Linux)**:
+   Run the container with `network_mode: host` (or `--net=host`), so a browser on the host reaches `http://127.0.0.1:53682` directly:
 
    ```yaml
    services:
@@ -153,17 +158,12 @@ When setting up cloud providers that require browser-based OAuth authentication 
          - rclone-config:/config
    ```
 
-2. **SSH Port Forwarding (For Remote VPS / Servers)**:
-   If RClone Manager is running on a remote VPS or NAS and you access the Web UI from your local computer, forward port `53682` via SSH tunnel from your local terminal:
+2. **SSH Port Forwarding (Remote VPS / NAS)**:
+   With host networking on the server, forward the port from your local computer:
 
    ```bash
    ssh -L 53682:127.0.0.1:53682 user@your-server-ip
    ```
-
-   With this tunnel open, the local browser callback reaches the remote host. For Docker, this assumes host networking as above; the host loopback does not reach a bridge-mode container’s private loopback.
-
-3. **Manual Token (`rclone authorize`)**:
-   Run `rclone authorize "<provider>"` on your local computer to generate an OAuth token JSON, then paste the resulting token directly into the manual remote configuration fields in RClone Manager Web UI.
 
 ### [[icon:person.accent]] User & Group Mapping (PUID / PGID / PGIDS)
 
