@@ -329,7 +329,8 @@ export const FILE_EXTENSION_PATTERNS = [
     platformIndex: 0,
   },
   // Portable names up to 0.3.3 (RClone.Manager_<version>_<arch>_<os>_portable.zip|tar.gz).
-  // Later releases use portable-<os>-<arch>-<version>.zip, parsed in createDownloadOption.
+  // Later releases use portable-<os>-<arch>-<version>.zip and, from 0.3.8,
+  // rclone-manager-portable-<version>-<os>-<arch>.zip, parsed in createDownloadOption.
   {
     pattern: '.zip',
     secondaryPattern: 'portable',

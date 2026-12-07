@@ -12,6 +12,8 @@ import {
 } from './downloads.data';
 
 const ANDROID_ARCHITECTURES: Record<string, string> = {
+  arm64: 'ARM64',
+  x64: 'x64',
   aarch64: 'ARM64',
   armv7: 'ARMv7',
   i686: 'x86',
@@ -35,16 +37,25 @@ export function createDownloadOption(asset: GitHubAsset): DownloadOption | null 
   if (isIgnoredAsset(name)) return null;
 
   // Server and portable ZIPs follow the release pipeline contract:
-  // <kind>-<os>-<arch>-<version>.zip
-  if (name.startsWith('server-') || name.startsWith('portable-')) {
+  // rclone-manager-<kind>-<version>-<os>-<x64|arm64>.zip, and up to 0.3.7
+  // <kind>-<os>-<x86_64|aarch64>-<version>.zip
+  if (
+    name.startsWith('server-') ||
+    name.startsWith('portable-') ||
+    /^rclone-manager-(?:server|portable)-.*\.zip$/.test(name)
+  ) {
     const match =
+      /^rclone-manager-(server|portable)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?-(linux|windows|macos)-(x64|arm64)\.zip$/.exec(
+        name,
+      ) ??
       /^(server|portable)-(linux|windows|macos)-(x86_64|aarch64)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?\.zip$/.exec(
         name,
       );
     if (!match) return null;
 
     const [, kind, os, arch] = match;
-    const architecture = arch === 'x86_64' ? ARCHITECTURE_NAMES.x64 : ARCHITECTURE_NAMES.ARM64;
+    const architecture =
+      arch === 'x64' || arch === 'x86_64' ? ARCHITECTURE_NAMES.x64 : ARCHITECTURE_NAMES.ARM64;
     const osName = SERVER_OS_NAMES[os];
     return {
       name: asset.name,
@@ -60,16 +71,17 @@ export function createDownloadOption(asset: GitHubAsset): DownloadOption | null 
     };
   }
 
-  // APKs are android-<arch>-<version>.apk; releases up to 0.3.3 used
-  // RClone Manager_<version>_<abi>.apk with 32-bit ABIs as well.
+  // APKs are rclone-manager-<version>-android-<arch>.apk; releases 0.3.4 to 0.3.7
+  // used android-<arch>-<version>.apk and those up to 0.3.3
+  // RClone Manager_<version>_<abi>.apk.
   if (name.endsWith('.apk')) {
     const match =
-      /^(?:android-(aarch64|armv7|i686|x86_64)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?|rclone[ ._-]manager_[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?_(arm64-v8a|armeabi-v7a|x86_64|x86))\.apk$/.exec(
+      /^(?:rclone-manager-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?-android-(arm64|armv7|x64|x86)|android-(aarch64|armv7|i686|x86_64)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?|rclone[ ._-]manager_[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?_(arm64-v8a|armeabi-v7a|x86_64|x86))\.apk$/.exec(
         name,
       );
     if (!match) return null;
 
-    const architecture = ANDROID_ARCHITECTURES[match[1] ?? match[2]];
+    const architecture = ANDROID_ARCHITECTURES[match[1] ?? match[2] ?? match[3]];
     if (!architecture) return null;
 
     return {

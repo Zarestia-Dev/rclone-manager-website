@@ -50,9 +50,44 @@ describe('server and portable ZIP downloads', () => {
     }
   }
 
+  for (const [os, platformIndex] of [
+    ['windows', 0],
+    ['macos', 1],
+    ['linux', 2],
+  ] as const) {
+    for (const [arch, architecture] of [
+      ['x64', 'x64'],
+      ['arm64', 'ARM64'],
+    ]) {
+      it(`maps rclone-manager-server ${os}/${arch} to its platform and architecture`, () => {
+        expect(parse(`rclone-manager-server-0.3.8-${os}-${arch}.zip`)).toMatchObject({
+          displayName: `Server (${architecture}, .zip)`,
+          architecture,
+          type: 'Server Archive',
+          platformIndex,
+        });
+      });
+
+      it(`maps rclone-manager-portable ${os}/${arch} to its own platform`, () => {
+        const osName = { windows: 'Windows', macos: 'macOS', linux: 'Linux' }[os];
+        expect(parse(`rclone-manager-portable-0.3.8-${os}-${arch}.zip`)).toMatchObject({
+          displayName: `${osName} Portable (${architecture}, .zip)`,
+          architecture,
+          type: `${osName} Portable`,
+          platformIndex,
+        });
+      });
+    }
+  }
+
   it('accepts prerelease versions', () => {
     expect(parse('server-linux-x86_64-0.4.0-beta.1.zip')?.type).toBe('Server Archive');
     expect(parse('portable-linux-x86_64-0.4.0-beta.1.zip')?.type).toBe('Linux Portable');
+    expect(parse('rclone-manager-server-0.4.0-beta.1-linux-x64.zip')?.type).toBe('Server Archive');
+    expect(parse('rclone-manager-portable-0.4.0-beta.1-macos-arm64.zip')).toMatchObject({
+      type: 'macOS Portable',
+      architecture: 'ARM64',
+    });
   });
 
   for (const name of [
@@ -70,6 +105,10 @@ describe('server and portable ZIP downloads', () => {
     'server-linux-x86_64-invalid.zip',
     'portable-linux-x86_64-0.3.4.tar.gz',
     'rclone-manager-server_0.3.4_linux_x86_64.tar.gz',
+    'rclone-manager-server-0.3.8-freebsd-x64.zip',
+    'rclone-manager-portable-0.3.8-linux-x86_64.zip',
+    'rclone-manager-portable-invalid-linux-x64.zip',
+    'rclone-manager-0.3.8-macos-arm64.app.zip',
   ]) {
     it(`rejects unsupported or non-download asset ${name}`, () => {
       expect(parse(name)).toBeNull();
@@ -106,6 +145,26 @@ describe('server and portable ZIP downloads', () => {
       ['RClone.Manager.Server-0.3.7-1-x86_64.pkg.tar.zst', 'Arch Package', 'x64', 2],
       ['RClone.Manager.Server_0.3.7_arm64-setup.exe', 'EXE Installer', 'ARM64', 0],
       ['RClone.Manager.Server_0.3.7_x64_en-US.msi', 'MSI Installer', 'x64', 0],
+    ] as const) {
+      expect(parse(name)).toMatchObject({ type, architecture, platformIndex });
+    }
+  });
+
+  it('maps the rclone-manager release files to their platforms', () => {
+    for (const [name, type, architecture, platformIndex] of [
+      ['rclone-manager-0.3.8-windows-x64-setup.exe', 'EXE Installer', 'x64', 0],
+      ['rclone-manager-0.3.8-windows-arm64.msi', 'MSI Installer', 'ARM64', 0],
+      ['rclone-manager-0.3.8-macos-arm64.dmg', 'DMG Installer', 'ARM64', 1],
+      ['rclone-manager-0.3.8-macos-x64.app.tar.gz', 'macOS App Bundle', 'x64', 1],
+      ['rclone-manager-0.3.8-linux-x64.AppImage', 'AppImage', 'x64', 2],
+      ['rclone-manager-0.3.8-linux-arm64.deb', 'DEB Package', 'ARM64', 2],
+      ['rclone-manager-0.3.8-linux-x64.rpm', 'RPM Package', 'x64', 2],
+      ['rclone-manager-0.3.8-linux-arm64.pkg.tar.zst', 'Arch Package', 'ARM64', 2],
+      ['rclone-manager-server-0.3.8-linux-x64.deb', 'DEB Package', 'x64', 2],
+      ['rclone-manager-server-0.3.8-linux-arm64.rpm', 'RPM Package', 'ARM64', 2],
+      ['rclone-manager-server-0.3.8-linux-x64.pkg.tar.zst', 'Arch Package', 'x64', 2],
+      ['rclone-manager-server-0.3.8-windows-arm64-setup.exe', 'EXE Installer', 'ARM64', 0],
+      ['rclone-manager-server-0.3.8-windows-x64.msi', 'MSI Installer', 'x64', 0],
     ] as const) {
       expect(parse(name)).toMatchObject({ type, architecture, platformIndex });
     }
@@ -168,8 +227,25 @@ describe('Android APK downloads', () => {
     });
   }
 
+  for (const [arch, architecture] of [
+    ['arm64', 'ARM64'],
+    ['armv7', 'ARMv7'],
+    ['x64', 'x64'],
+    ['x86', 'x86'],
+  ]) {
+    it(`maps the rclone-manager android-${arch} APK to the Android card`, () => {
+      expect(parse(`rclone-manager-0.3.8-android-${arch}.apk`)).toMatchObject({
+        displayName: `Android APK (${architecture})`,
+        architecture,
+        type: 'Android APK',
+        platformIndex: 3,
+      });
+    });
+  }
+
   it('accepts prerelease versions of the android-<arch> APKs', () => {
     expect(parse('android-aarch64-0.3.8-beta.2.apk')?.architecture).toBe('ARM64');
+    expect(parse('rclone-manager-0.4.0-beta.1-android-arm64.apk')?.architecture).toBe('ARM64');
   });
 
   it('accepts prerelease APK versions', () => {
@@ -187,6 +263,9 @@ describe('Android APK downloads', () => {
     'android-mips-0.3.7.apk',
     'android-aarch64-invalid.apk',
     'android-aarch64-0.3.7.apk.sig',
+    'rclone-manager-0.3.8-android-aarch64.apk',
+    'rclone-manager-0.3.8-android-mips.apk',
+    'rclone-manager-invalid-android-arm64.apk',
   ]) {
     it(`rejects unsupported APK asset ${name}`, () => {
       expect(parse(name)).toBeNull();
