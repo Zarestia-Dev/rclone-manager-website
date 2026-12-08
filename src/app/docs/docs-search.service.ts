@@ -1,11 +1,21 @@
 import { HttpClient } from '@angular/common/http';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { Service, computed, inject, signal } from '@angular/core';
-import { Observable, Subject, concatMap, delay, from, map, shareReplay, takeUntil } from 'rxjs';
+import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  EMPTY,
+  Observable,
+  Subject,
+  catchError,
+  finalize,
+  from,
+  map,
+  mergeMap,
+  reduce,
+  takeUntil,
+} from 'rxjs';
 import { getBaseHref } from '../shared/base-path';
 import { DocsService } from './docs.service';
 import { DocSection, SearchHit } from './docs.models';
-import { WikiService } from './wiki.service';
 
 const MIN_QUERY_LENGTH = 2;
 const SNIPPET_BEFORE = 40;
@@ -14,39 +24,37 @@ const SNIPPET_AFTER = 60;
 @Service()
 export class DocsSearchService {
   private readonly http = inject(HttpClient);
-  private readonly wiki = inject(WikiService);
   private readonly docs = inject(DocsService);
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly searchQuery = signal('');
   readonly isIndexing = signal(false);
 
-  private readonly searchIndex = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly searchIndex = signal<ReadonlyMap<string, string> | null>(null);
   private readonly indexingCancel$ = new Subject<void>();
-  private searchIndexCache$?: Observable<Record<string, string>>;
 
+  readonly hasQuery = computed(() => this.searchQuery().trim().length >= MIN_QUERY_LENGTH);
   readonly searchHits = computed(() => this.search(this.searchQuery(), this.docs.docSections()));
 
-  /** Loads the prebuilt index, falling back to indexing pages one by one. */
-  startIndexing(sections: readonly DocSection[]): void {
-    if (this.isIndexing()) return;
+  startIndexing(): void {
+    if (this.searchIndex() || this.isIndexing()) return;
     this.isIndexing.set(true);
 
-    this.loadSearchIndex().subscribe({
-      next: (index) => {
-        this.searchIndex.set(new Map(Object.entries(index)));
-        this.isIndexing.set(false);
-      },
-      error: (error: unknown) => {
-        console.error('[DocsSearch] Failed to load the prebuilt search index:', error);
-        this.manualIndexing(sections);
-      },
-    });
+    this.http
+      .get<unknown>(`${getBaseHref()}docs/search-index.json`)
+      .pipe(
+        map(readIndex),
+        catchError(() => this.indexPages(this.docs.docSections())),
+        takeUntil(this.indexingCancel$),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isIndexing.set(false)),
+      )
+      .subscribe((index) => this.searchIndex.set(index));
   }
 
   clearMemoryCache(): void {
-    this.searchIndexCache$ = undefined;
-    this.searchIndex.set(new Map());
+    this.indexingCancel$.next();
+    this.searchIndex.set(null);
   }
 
   private search(query: string, sections: readonly DocSection[]): SearchHit[] {
@@ -58,7 +66,8 @@ export class DocsSearchService {
 
     for (const section of sections) {
       for (const item of section.items) {
-        const content = item.assetPath ? index.get(item.assetPath) : undefined;
+        if (!item.assetPath) continue;
+        const content = index?.get(item.assetPath);
         const titleMatch = item.title.toLowerCase().includes(normalizedQuery);
         const descriptionMatch = item.description?.toLowerCase().includes(normalizedQuery) ?? false;
         const contentMatch = content?.includes(normalizedQuery) ?? false;
@@ -72,64 +81,54 @@ export class DocsSearchService {
         hits.push({
           item,
           sectionTitle: section.title,
-          snippet: this.highlightMatch(snippetText, query),
+          snippet: highlightMatch(snippetText, normalizedQuery),
           matchType: titleMatch ? 'title' : descriptionMatch ? 'description' : 'content',
         });
       }
     }
 
-    return hits;
+    const rank = { title: 0, description: 1, content: 2 } as const;
+    return hits.sort((first, second) => rank[first.matchType] - rank[second.matchType]);
   }
 
-  private loadSearchIndex(): Observable<Record<string, string>> {
-    this.searchIndexCache$ ??= this.http
-      .get<Record<string, string>>(`${getBaseHref()}docs/search-index.json`)
-      .pipe(shareReplay(1));
-    return this.searchIndexCache$;
-  }
+  private indexPages(sections: readonly DocSection[]): Observable<ReadonlyMap<string, string>> {
+    const paths = sections
+      .flatMap((section) => section.items)
+      .map((item) => item.assetPath)
+      .filter((path): path is string => !!path);
 
-  private manualIndexing(sections: readonly DocSection[]): void {
-    const items = sections.flatMap((section) => section.items).filter((item) => item.assetPath);
-    if (items.length === 0) {
-      this.isIndexing.set(false);
-      return;
-    }
-
-    this.indexingCancel$.next();
-    let indexed = 0;
-
-    from(items)
-      .pipe(
-        concatMap((item) =>
-          this.wiki.fetchPage(item.assetPath ?? '').pipe(
-            map((content) => ({ assetPath: item.assetPath ?? '', content })),
-            delay(100),
+    return from(new Set(paths)).pipe(
+      mergeMap(
+        (path) =>
+          this.docs.fetchPage(path).pipe(
+            map((content) => [path, content.toLowerCase()] as const),
+            catchError(() => EMPTY),
           ),
-        ),
-        takeUntil(this.indexingCancel$),
-      )
-      .subscribe({
-        next: ({ assetPath, content }) => {
-          this.searchIndex.update((currentIndex) =>
-            new Map(currentIndex).set(assetPath, content.toLowerCase()),
-          );
-          indexed++;
-          if (indexed === items.length) this.isIndexing.set(false);
-        },
-        error: () => this.isIndexing.set(false),
-      });
-  }
-
-  private highlightMatch(text: string, query: string): SafeHtml {
-    const escaped = escapeHtml(text);
-    if (!query) return this.sanitizer.bypassSecurityTrustHtml(escaped);
-
-    const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const matcher = new RegExp(`(${escapedQuery})`, 'gi');
-    return this.sanitizer.bypassSecurityTrustHtml(
-      escaped.replace(matcher, '<mark class="search-highlight">$1</mark>'),
+        4,
+      ),
+      reduce((index, [path, content]) => index.set(path, content), new Map<string, string>()),
     );
   }
+}
+
+function readIndex(value: unknown): ReadonlyMap<string, string> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error('Invalid documentation search index');
+  }
+
+  const index = new Map<string, string>();
+  for (const [path, content] of Object.entries(value)) {
+    if (typeof content !== 'string') throw new Error('Invalid documentation search entry');
+    index.set(path, content);
+  }
+  return index;
+}
+
+function highlightMatch(text: string, query: string): SearchHit['snippet'] {
+  const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text
+    .split(new RegExp(`(${escapedQuery})`, 'gi'))
+    .flatMap((part, index) => (part ? [{ text: part, match: index % 2 === 1 }] : []));
 }
 
 function extractSnippet(content: string, query: string): string {
@@ -144,19 +143,5 @@ function extractSnippet(content: string, query: string): string {
       .replace(/[#*`_]/g, '')
       .replace(/\s+/g, ' ') +
     (end < content.length ? '...' : '')
-  );
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[character] ?? character,
   );
 }

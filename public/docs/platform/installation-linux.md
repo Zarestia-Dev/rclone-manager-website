@@ -17,7 +17,7 @@ Visit our **[GitHub Releases](https://github.com/Zarestia-Dev/rclone-manager/rel
 Open your terminal in the directory where you downloaded the file and run:
 
 ```bash
-chmod +x RClone.Manager-*.AppImage
+chmod +x rclone-manager-*.AppImage
 ```
 
 ### 3. Launch
@@ -25,7 +25,7 @@ chmod +x RClone.Manager-*.AppImage
 You can now run the application directly:
 
 ```bash
-./RClone.Manager-*.AppImage
+./rclone-manager-*.AppImage
 ```
 
 > [!TIP]
@@ -44,7 +44,7 @@ If you prefer using your system's built-in package manager for better integratio
 2. Install via terminal:
 
 ```bash
-sudo dpkg -i RClone.Manager-*.deb
+sudo dpkg -i ./rclone-manager-*.deb
 sudo apt-get install -f  # Fixes any missing dependencies
 ```
 
@@ -55,10 +55,10 @@ sudo apt-get install -f  # Fixes any missing dependencies
 
 ```bash
 # Fedora/RHEL
-sudo dnf install ./RClone.Manager-*.rpm
+sudo dnf install ./rclone-manager-*.rpm
 
 # openSUSE
-sudo zypper install ./RClone.Manager-*.rpm
+sudo zypper install ./rclone-manager-*.rpm
 ```
 
 ### Arch Linux (AUR)
@@ -117,8 +117,8 @@ For users who prefer a standalone binary without AppImage or system-wide install
 
 Visit our **[GitHub Releases](https://github.com/Zarestia-Dev/rclone-manager/releases)** and download the `.zip` archive for your architecture:
 
-- **x86_64:** `portable-linux-x86_64-{version}.zip`
-- **ARM64:** `portable-linux-aarch64-{version}.zip`
+- **x86_64:** `rclone-manager-portable-{version}-linux-x64.zip`
+- **ARM64:** `rclone-manager-portable-{version}-linux-arm64.zip`
 
 ### 2. Dependencies
 
@@ -132,7 +132,7 @@ Unlike AppImage or Flatpak, the portable binary relies on system libraries. Ensu
 Open your terminal in the download folder and run:
 
 ```bash
-unzip portable-linux-*.zip
+unzip rclone-manager-portable-*-linux-*.zip
 cd RCloneManager
 ./RCloneManager
 ```

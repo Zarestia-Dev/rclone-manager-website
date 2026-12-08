@@ -1,11 +1,9 @@
-import { Observable, catchError, map, of } from 'rxjs';
+import { EMPTY, Observable, expand, map, of, reduce } from 'rxjs';
 import { Service, inject } from '@angular/core';
 import { GithubService } from '../shared/github/github.service';
+import { RCLONE_MANAGER_ROADMAP_PROJECT_ID } from '../shared/github/repos';
 import { RoadmapData, RoadmapItem } from './roadmap.models';
-import { GraphQLResponse, parseRoadmapResponse } from './roadmap-parser';
-
-const ORG_NAME = 'Zarestia-Dev';
-const PROJECT_NUMBER = 2;
+import { parseRoadmapResponse } from './roadmap-parser';
 
 const FALLBACK_ITEMS: RoadmapItem[] = [
   {
@@ -57,25 +55,37 @@ const FALLBACK_ITEMS: RoadmapItem[] = [
 ];
 
 const PROJECT_QUERY = `
-  query($org: String!, $number: Int!) {
-    organization(login: $org) {
-      projectV2(number: $number) {
-        items(first: 100) {
+  query($id: ID!, $after: String) {
+    node(id: $id) {
+      ... on ProjectV2 {
+        items(first: 100, after: $after) {
+          pageInfo { hasNextPage endCursor }
           nodes {
-            fieldValues(first: 20) {
-              nodes {
-                ... on ProjectV2ItemFieldSingleSelectValue {
-                  name
-                  field { ... on ProjectV2FieldCommon { name } }
-                }
-                ... on ProjectV2ItemFieldTextValue {
-                  text
-                  field { ... on ProjectV2FieldCommon { name } }
-                }
-              }
+            showOnWeb: fieldValueByName(name: "Show on Web") {
+              ... on ProjectV2ItemFieldSingleSelectValue { name }
+            }
+            status: fieldValueByName(name: "Status") {
+              ... on ProjectV2ItemFieldSingleSelectValue { name }
+            }
+            priority: fieldValueByName(name: "Priority") {
+              ... on ProjectV2ItemFieldSingleSelectValue { name }
+            }
+            category: fieldValueByName(name: "Category") {
+              ... on ProjectV2ItemFieldSingleSelectValue { name }
+            }
+            timeline: fieldValueByName(name: "Timeline") {
+              ... on ProjectV2ItemFieldSingleSelectValue { name }
+            }
+            description: fieldValueByName(name: "Description") {
+              ... on ProjectV2ItemFieldTextValue { text }
             }
             content {
               ... on Issue {
+                title
+                body
+                url
+              }
+              ... on PullRequest {
                 title
                 body
                 url
@@ -98,18 +108,18 @@ export class RoadmapService {
 
   fetchRoadmap(): Observable<RoadmapData> {
     if (!this.github.hasGraphqlAccess()) {
-      console.debug('No GitHub GraphQL access configured - using fallback roadmap data.');
-      return of({ lastUpdated: new Date().toISOString(), items: FALLBACK_ITEMS });
+      return of({ items: FALLBACK_ITEMS, preview: true });
     }
 
-    return this.github
-      .graphql<GraphQLResponse>(PROJECT_QUERY, { org: ORG_NAME, number: PROJECT_NUMBER })
-      .pipe(
-        map((response) => parseRoadmapResponse(response)),
-        catchError((error: unknown) => {
-          console.error('Failed to fetch roadmap from GitHub:', error);
-          return of({ lastUpdated: new Date().toISOString(), items: FALLBACK_ITEMS });
-        }),
-      );
+    const load = (after: string | null) =>
+      this.github
+        .graphql(PROJECT_QUERY, { id: RCLONE_MANAGER_ROADMAP_PROJECT_ID, after })
+        .pipe(map(parseRoadmapResponse));
+
+    return load(null).pipe(
+      expand(({ nextCursor }) => (nextCursor ? load(nextCursor) : EMPTY), 1),
+      reduce((items: RoadmapItem[], page) => items.concat(page.items), []),
+      map((items) => ({ items })),
+    );
   }
 }

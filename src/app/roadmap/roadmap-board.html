@@ -1,106 +1,88 @@
-<section class="roadmap-section animate-fade-in-up">
-  <div class="section-header">
-    <h2 class="section-title">
-      <mat-icon>alt_route</mat-icon>
-      Project Roadmap
-    </h2>
-    <p class="section-subtitle">A glimpse into the future of RClone Manager</p>
-  </div>
+<section class="board" aria-labelledby="board-heading">
+  <header class="board-header">
+    <h2 id="board-heading">Project board</h2>
+    @if (roadmap.hasValue() && roadmap.value().preview) {
+      <span class="preview-label">Preview data</span>
+    }
+  </header>
 
-  @if (isLoading()) {
-  <div class="roadmap-loading">
-    <mat-spinner diameter="40"></mat-spinner>
-    <p>Syncing with GitHub Projects...</p>
-  </div>
-  } @else if (error()) {
-  <div class="roadmap-error">
-    <mat-icon>error_outline</mat-icon>
-    <p>{{ error() }}</p>
-  </div>
+  @if (roadmap.isLoading()) {
+    <div class="board-state" role="status">Loading GitHub Projects…</div>
+  } @else if (roadmap.error()) {
+    <div class="board-state">
+      <p role="status">The project board could not be loaded.</p>
+      <button mat-stroked-button type="button" (click)="roadmap.reload()">Try again</button>
+    </div>
   } @else {
-  <div class="roadmap-grid">
-    <!-- IN PROGRESS -->
-    <div class="roadmap-column in-progress">
-      <div class="column-header">
-        <mat-icon>sync</mat-icon>
-        <h3>In Progress</h3>
-      </div>
-      <div class="column-items">
-        @for (item of inProgressItems(); track item.title) {
-        <div class="roadmap-card hover-lift">
-          <div class="card-header">
-            <span class="category-chip">{{ item.category }}</span>
-            @if (item.priority === 'high') {
-            <span class="priority-chip high">High Priority</span>
-            }
-          </div>
-          <h4>{{ item.title }}</h4>
-          <p class="card-description" [innerHTML]="renderMarkdown(item.description)"></p>
-          <div class="card-footer">
-            @if (item.timeline) {
-            <span class="timeline-tag">
-              <mat-icon>calendar_today</mat-icon>
-              {{ item.timeline }}
-            </span>
-            }
-          </div>
-        </div>
-        } @empty {
-        <p class="empty-msg">No active tasks at the moment.</p>
+    <div class="board-body">
+      <div class="board-filters" role="group" aria-label="Filter roadmap by status">
+        @for (filter of filters(); track filter.value) {
+          <button
+            type="button"
+            class="status-filter"
+            [attr.data-tone]="filter.tone"
+            [attr.aria-pressed]="selectedStatus() === filter.value"
+            (click)="selectStatus(filter.value)"
+          >
+            <mat-icon>{{ filter.icon }}</mat-icon>
+            <span>{{ filter.label }}</span>
+            <small>{{ filter.count }}</small>
+          </button>
         }
       </div>
-    </div>
 
-    <!-- TODO -->
-    <div class="roadmap-column todo">
-      <div class="column-header">
-        <mat-icon>notification_important</mat-icon>
-        <h3>Coming Soon</h3>
-      </div>
-      <div class="column-items">
-        @for (item of todoItems(); track item.title) {
-        <div class="roadmap-card grayscale">
-          <div class="card-header">
-            <span class="category-chip">{{ item.category }}</span>
-          </div>
-          <h4>{{ item.title }}</h4>
-          <p class="card-description" [innerHTML]="renderMarkdown(item.description)"></p>
-          <div class="card-footer">
-            @if (item.timeline) {
-            <span class="timeline-tag">
-              <mat-icon>access_time</mat-icon>
-              {{ item.timeline }}
-            </span>
+      <div class="board-results">
+        <p class="sr-status" role="status">
+          {{ selectedFilter()?.label }} · {{ currentItems().length }} items
+        </p>
+        @if (visibleItems().length) {
+          <ul class="board-items" role="list" id="roadmap-items">
+            @for (item of visibleItems(); track $index) {
+              <li class="roadmap-item">
+                <div class="item-meta">
+                  <span>{{ item.category }}</span>
+                  @if (item.timeline) {
+                    <span>{{ item.timeline }}</span>
+                  }
+                  @if (item.priority === 'high') {
+                    <span class="priority" data-tone="orange">High priority</span>
+                  }
+                </div>
+                <h3>
+                  @if (item.link) {
+                    <a [href]="item.link" target="_blank" rel="noopener noreferrer">
+                      {{ item.title }} <mat-icon>arrow_outward</mat-icon>
+                    </a>
+                  } @else {
+                    {{ item.title }}
+                  }
+                </h3>
+                @if (item.description) {
+                  <p [innerHTML]="item.preview"></p>
+                }
+              </li>
             }
-          </div>
-        </div>
-        } @empty {
-        <p class="empty-msg">Stay tuned for upcoming milestones!</p>
+          </ul>
+          @if (canExpand()) {
+            <button
+              mat-button
+              class="board-more"
+              type="button"
+              aria-controls="roadmap-items"
+              [attr.aria-expanded]="expanded()"
+              (click)="expanded.set(!expanded())"
+            >
+              @if (expanded()) {
+                Show fewer items
+              } @else {
+                Show all {{ currentItems().length }} items
+              }
+            </button>
+          }
+        } @else {
+          <p class="board-state">No items in this status.</p>
         }
       </div>
     </div>
-
-    <!-- DONE -->
-    <div class="roadmap-column done">
-      <div class="column-header">
-        <mat-icon>task_alt</mat-icon>
-        <h3>Recently Completed</h3>
-      </div>
-      <div class="column-items">
-        @for (item of doneItems(); track item.title) {
-        <div class="roadmap-card done">
-          <div class="card-header">
-            <span class="category-chip">{{ item.category }}</span>
-            <mat-icon class="done-icon">done_all</mat-icon>
-          </div>
-          <h4>{{ item.title }}</h4>
-          <p class="card-description" [innerHTML]="renderMarkdown(item.description)"></p>
-        </div>
-        } @empty {
-        <p class="empty-msg">Hard work is underway!</p>
-        }
-      </div>
-    </div>
-  </div>
   }
 </section>

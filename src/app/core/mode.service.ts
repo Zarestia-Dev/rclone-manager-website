@@ -15,7 +15,6 @@ export class ModeService {
   readonly currentMode = signal<AppMode>(this.readInitialMode());
 
   readonly modeLabel = computed(() => (this.currentMode() === 'desktop' ? 'Desktop' : 'Server'));
-  readonly modeIcon = computed(() => (this.currentMode() === 'desktop' ? 'monitor' : 'dns'));
 
   constructor() {
     if (!this.isBrowser) return;
@@ -29,10 +28,6 @@ export class ModeService {
 
   toggleMode(): void {
     this.currentMode.update((mode) => (mode === 'desktop' ? 'server' : 'desktop'));
-  }
-
-  setMode(mode: AppMode): void {
-    this.currentMode.set(mode);
   }
 
   private readInitialMode(): AppMode {

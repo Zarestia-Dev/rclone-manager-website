@@ -32,7 +32,7 @@ const SERVER_OS_NAMES: Record<string, string> = {
 /** Maps a GitHub release asset to a downloadable option, or null if unsupported. */
 export function createDownloadOption(asset: GitHubAsset): DownloadOption | null {
   const name = asset.name.toLowerCase();
-  const size = `${(asset.size / (1024 * 1024)).toFixed(1)} MB`;
+  const sizeBytes = asset.size;
 
   if (isIgnoredAsset(name)) return null;
 
@@ -64,7 +64,7 @@ export function createDownloadOption(asset: GitHubAsset): DownloadOption | null 
           ? `Server (${architecture}, .zip)`
           : `${osName} Portable (${architecture}, .zip)`,
       architecture,
-      size,
+      sizeBytes,
       url: asset.browser_download_url,
       type: kind === 'server' ? 'Server Archive' : `${osName} Portable`,
       platformIndex: os === 'windows' ? 0 : os === 'macos' ? 1 : 2,
@@ -88,7 +88,7 @@ export function createDownloadOption(asset: GitHubAsset): DownloadOption | null 
       name: asset.name,
       displayName: `Android APK (${architecture})`,
       architecture,
-      size,
+      sizeBytes,
       url: asset.browser_download_url,
       type: 'Android APK',
       platformIndex: 3,
@@ -106,7 +106,7 @@ export function createDownloadOption(asset: GitHubAsset): DownloadOption | null 
     name: asset.name,
     displayName: `${matchedPattern.displayName} (${architecture})`,
     architecture,
-    size,
+    sizeBytes,
     url: asset.browser_download_url,
     type: matchedPattern.type,
     platformIndex: matchedPattern.platformIndex,
@@ -150,14 +150,19 @@ export function buildDownloadPlatforms(
   );
 }
 
-function fillAndroidDownloads(platforms: DownloadPlatform[], releases: readonly GitHubRelease[]): void {
+function fillAndroidDownloads(
+  platforms: DownloadPlatform[],
+  releases: readonly GitHubRelease[],
+): void {
   const android = platforms.find((platform) => platform.name === 'Android');
   if (!android || android.downloads.length > 0) return;
 
   for (const release of releases.slice(1)) {
     for (const asset of release.assets ?? []) {
       const option = createDownloadOption(asset);
-      if (option?.type === 'Android APK') android.downloads.push(option);
+      if (option?.type === 'Android APK') {
+        android.downloads.push({ ...option, releaseTag: release.tag_name });
+      }
     }
     if (android.downloads.length > 0) return;
   }
@@ -166,10 +171,21 @@ function fillAndroidDownloads(platforms: DownloadPlatform[], releases: readonly 
     name: 'View Android releases',
     displayName: 'View Android releases',
     architecture: 'ARM64, ARMv7, x64, x86',
-    size: 'GitHub',
     url: `https://github.com/${RCLONE_MANAGER_REPO}/releases`,
     type: 'Android APK',
+    releasePage: true,
   });
+}
+
+export function formatDownloadSize(bytes: number): string {
+  const kib = 1024;
+  const mib = kib ** 2;
+  const gib = kib ** 3;
+
+  if (bytes >= gib) return `${(bytes / gib).toFixed(1)} GiB`;
+  if (bytes >= mib) return `${(bytes / mib).toFixed(1)} MiB`;
+  if (bytes >= kib) return `${(bytes / kib).toFixed(1)} KiB`;
+  return `${bytes} B`;
 }
 
 export function compareDownloadOptions(a: DownloadOption, b: DownloadOption): number {

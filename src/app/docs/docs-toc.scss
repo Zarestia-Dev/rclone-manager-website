@@ -1,0 +1,199 @@
+:host(:not(.inline)) {
+  position: sticky;
+  top: var(--docs-sticky-top);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100dvh - var(--docs-sticky-top) - var(--space-md));
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-border-radius-large);
+  background: var(--card-bg-color);
+}
+
+.toc-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+  padding: var(--docs-panel-inset);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toc-scroll {
+    scroll-behavior: smooth;
+  }
+}
+
+.toc-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  box-sizing: border-box;
+  min-height: calc(2.5rem + 2 * var(--docs-panel-inset) + 1px);
+  margin: 0;
+  padding: var(--docs-panel-inset);
+  border-bottom: 1px solid var(--border-color);
+  font-size: var(--font-size-md);
+  font-weight: 650;
+
+  mat-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+  }
+}
+
+.toc-nav {
+  position: relative;
+  display: grid;
+  gap: var(--docs-row-gap);
+
+  .toc-link {
+    margin-inline-start: calc(var(--space-md) * (1 + var(--toc-level)));
+  }
+}
+
+.toc-link {
+  position: relative;
+  display: block;
+  padding: var(--space-xs);
+  border-radius: var(--radius-xs);
+  color: var(--docs-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover:not([aria-current]),
+  &:active:not([aria-current]) {
+    background: var(--hover-bg-color);
+  }
+
+  &[aria-current='location'] {
+    color: var(--primary-color-text);
+    background: rgba(var(--primary-color-rgb), 0.09);
+  }
+}
+
+.toc-tree-svg {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto auto 0;
+  width: 60px;
+  height: 100%;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .connector-line-bg {
+    stroke: var(--border-color);
+    stroke-width: 1.5px;
+  }
+
+  .connector-line-active {
+    stroke: var(--primary-color);
+    stroke-width: 2.5px;
+    opacity: 0;
+
+    &.visible {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        stroke-dashoffset 0.22s ease,
+        stroke-dasharray 0.22s ease;
+    }
+  }
+}
+
+:host(.inline) {
+  display: block;
+  position: relative;
+  z-index: 2;
+  margin-inline-start: auto;
+}
+
+summary {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: var(--space-xxs) var(--space-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg-color);
+  color: var(--window-fg-color);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--hover-bg-color);
+  }
+
+  mat-icon {
+    width: 1rem;
+    height: 1rem;
+    font-size: 1rem;
+  }
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+details[open] .expand-icon {
+  transform: rotate(180deg);
+}
+
+.inline-toc-menu {
+  position: absolute;
+  display: grid;
+  align-content: start;
+  inset-block-start: calc(100% + var(--space-xs));
+  inset-inline-end: 0;
+  width: min(19rem, calc(100vw - 2 * var(--docs-gap)));
+  box-sizing: border-box;
+  max-height: min(60dvh, 26rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-xs);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--popover-bg-color);
+  box-shadow: var(--shadow-popover);
+
+  .toc-link {
+    align-content: center;
+    box-sizing: border-box;
+    min-height: 2.5rem;
+    padding-block: var(--space-xxs);
+    padding-inline-start: calc(var(--space-xs) + var(--space-sm) * var(--toc-level));
+
+    &[aria-current='location'] {
+      font-weight: 650;
+    }
+  }
+
+  .toc-section {
+    font-weight: 650;
+    color: var(--window-fg-color);
+
+    &:not(:first-child) {
+      margin-block-start: var(--space-xxs);
+    }
+  }
+}

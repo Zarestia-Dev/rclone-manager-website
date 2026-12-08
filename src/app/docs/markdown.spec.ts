@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import {
-  highlightSearchMatches,
-  processAlerts,
-  processCustomIcons,
-  renderMarkdown,
-  resolveAssetPath,
-} from './markdown';
+import { renderMarkdown as renderPage, RenderMarkdownOptions, resolveAssetPath } from './markdown';
 
 const options = { basePath: '', docPath: 'getting-started/home.md' };
+const renderMarkdown = (source: string, options: RenderMarkdownOptions) =>
+  renderPage(source, options).html;
 
 describe('renderMarkdown', () => {
   it('adds a slug id and anchor link to headings', () => {
@@ -33,6 +29,49 @@ describe('renderMarkdown', () => {
     expect(html).toContain('src="/site/docs/assets/image.png"');
   });
 
+  it('reserves intrinsic image space while respecting an authored width', () => {
+    const html = renderMarkdown(
+      '<img src="../assets/server-dashboard.webp" alt="Dashboard" width="300">',
+      { ...options, basePath: '/site' },
+    );
+    const image = new DOMParser().parseFromString(html, 'text/html').querySelector('img')!;
+    expect(image.getAttribute('width')).toBe('300');
+    expect(Number(image.getAttribute('height'))).toBeGreaterThan(0);
+    expect(image.getAttribute('loading')).toBe('lazy');
+  });
+
+  it('builds the TOC from sanitized headings before adding search highlights', () => {
+    const page = renderPage('# Overview\n\n## [[icon:sync]] Install `rclone`\n\n### Setup', {
+      ...options,
+      searchTerm: 'rclone',
+    });
+
+    expect(page.headings.map(({ text, level }) => [text, level])).toEqual([
+      ['Install rclone', 2],
+      ['Setup', 3],
+    ]);
+  });
+
+  it('keeps a wide table semantic and inserts copy controls before rendering code', () => {
+    const html = renderMarkdown(
+      '| Setting | Value |\n| --- | --- |\n| port | 8080 |\n\n```bash\necho hello\n```',
+      options,
+    );
+    const rendered = new DOMParser().parseFromString(html, 'text/html');
+
+    expect(rendered.querySelector('.markdown-table > table thead')).not.toBeNull();
+    expect(rendered.querySelector('.code-block-wrapper button')?.getAttribute('aria-label')).toBe(
+      'Copy code',
+    );
+    expect(rendered.querySelector('.code-block-wrapper pre code')?.textContent).toBe(
+      'echo hello\n',
+    );
+  });
+
+  it('preserves paragraphs when an author wraps the Markdown source', () => {
+    expect(renderMarkdown('First line\ncontinues here.', options)).not.toContain('<br>');
+  });
+
   it('rewrites internal markdown links to docs routes', () => {
     const html = renderMarkdown('[Mounting](user-guide/mounting.md)', {
       basePath: '/site',
@@ -40,6 +79,30 @@ describe('renderMarkdown', () => {
     });
 
     expect(html).toContain('href="/site/docs/mounting"');
+  });
+
+  it('preserves cross-page fragments and base-prefixed site links', () => {
+    const html = renderMarkdown(
+      '[Mount](../user-guide/mounting.md#options) [Download](/downloads?edition=server)',
+      {
+        ...options,
+        basePath: '/site',
+      },
+    );
+
+    expect(html).toContain('href="/site/docs/mounting#options"');
+    expect(html).toContain('href="/site/downloads?edition=server"');
+  });
+
+  it('leaves literal icon tokens in code and highlights terms outside icon ligatures', () => {
+    const html = renderMarkdown('[[icon:sync]] Sync `[[icon:sync]]`', {
+      ...options,
+      searchTerm: 'sync',
+    });
+
+    expect(html).toContain('<span class="material-icons md-icon" aria-hidden="true">sync</span>');
+    expect(html).toContain('<mark class="content-highlight">Sync</mark>');
+    expect(html).toContain('<code>[[icon:<mark class="content-highlight">sync</mark>]]</code>');
   });
 
   it('keeps external links safe with target and rel attributes', () => {
@@ -52,7 +115,9 @@ describe('renderMarkdown', () => {
   it('renders custom icons as Material Icons', () => {
     const html = renderMarkdown('[[icon:sync.primary]]', options);
 
-    expect(html).toContain('<span class="material-icons md-icon primary">sync</span>');
+    expect(html).toContain(
+      '<span class="material-icons md-icon primary" aria-hidden="true">sync</span>',
+    );
   });
 
   it('converts GitHub alerts into styled alert boxes', () => {
@@ -81,30 +146,18 @@ describe('renderMarkdown', () => {
   });
 });
 
-describe('highlightSearchMatches', () => {
-  it('returns the input unchanged for short terms', () => {
-    expect(highlightSearchMatches('<b>x</b>', 'x')).toBe('<b>x</b>');
-  });
-
-  it('escapes regex characters in the search term', () => {
-    const html = highlightSearchMatches('a.b', 'a.b');
-
-    expect(html).toBe('<mark class="content-highlight">a.b</mark>');
-  });
-});
-
-describe('processCustomIcons', () => {
-  it('supports the optional color suffix', () => {
-    expect(processCustomIcons('[[icon:check_circle.success]]')).toBe(
-      '<span class="material-icons md-icon success">check_circle</span>',
+describe('blockquote rendering', () => {
+  it('leaves regular blockquotes untouched', () => {
+    expect(renderMarkdown('> Hello', options)).toMatch(
+      /<blockquote>\s*<p>Hello<\/p>\s*<\/blockquote>/,
     );
   });
-});
 
-describe('processAlerts', () => {
-  it('leaves regular blockquotes untouched', () => {
-    expect(processAlerts('<blockquote><p>Hello</p></blockquote>')).toBe(
-      '<blockquote><p>Hello</p></blockquote>',
+  it('preserves nested quotes inside alerts', () => {
+    const html = renderMarkdown('> [!NOTE]\n> Main tip\n>\n> > A nested quote', options);
+    const rendered = new DOMParser().parseFromString(html, 'text/html');
+    expect(rendered.querySelector('.markdown-alert blockquote')?.textContent).toContain(
+      'A nested quote',
     );
   });
 });

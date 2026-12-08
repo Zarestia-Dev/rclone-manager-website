@@ -1,23 +1,16 @@
-<section class="features">
-  <div class="features-container">
-    <div class="section-header animate-fade-in-up">
-      <h2 class="section-title">Powerful Features</h2>
-      <p class="section-subtitle">Everything you need to manage your cloud storage efficiently</p>
-    </div>
-
-    <div class="features-grid">
-      @for (feature of features(); track feature.title) {
-        <mat-card class="feature-card hover-lift animate-swap" 
-                  [style.animation-delay]="($index * 0.1) + 's'">
-          <mat-card-content>
-            <div class="feature-icon">
-              <mat-icon>{{ feature.icon }}</mat-icon>
-            </div>
-            <h3 class="feature-title">{{ feature.title }}</h3>
-            <p class="feature-description">{{ feature.description }}</p>
-          </mat-card-content>
-        </mat-card>
-      }
-    </div>
+<section class="features" aria-labelledby="features-heading">
+  <h2 id="features-heading">What you can do</h2>
+  <div class="features-grid">
+    @for (feature of features(); track feature.slug) {
+      <div class="feature">
+        <mat-icon class="feature-icon" aria-hidden="true">{{ feature.icon }}</mat-icon>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+        <a [routerLink]="['/docs', feature.slug]">
+          {{ feature.guide }}
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </a>
+      </div>
+    }
   </div>
 </section>

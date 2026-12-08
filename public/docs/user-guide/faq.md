@@ -1,162 +1,87 @@
-# Frequently Asked Questions
+# Frequently asked questions
 
-Welcome to the RClone Manager FAQ! Find answers to common questions about installation, configuration, usage, and troubleshooting.
-
----
-
-## [[icon:inventory_2.primary]] Installation
+## Installation
 
 ### What is RClone Manager?
 
-**Category:** features  
-**Tags:** overview, introduction
-
-RClone Manager is a modern, user-friendly desktop application that provides a graphical interface for rclone. It allows you to easily manage cloud storage providers, sync files, mount remotes, and perform various cloud operations without using command-line interfaces.
+RClone Manager provides a graphical interface for Rclone. You can browse storage, copy or sync files, run jobs on a schedule and mount remotes as drives where supported.
 
 ### What platforms does RClone Manager support?
 
-**Category:** installation  
-**Tags:** platforms, compatibility
-
-RClone Manager supports Windows 10/11 (x64 and ARM64), macOS 10.15+ (Intel and Apple Silicon), and modern Linux distributions (x64 and ARM64). We provide installers, AppImages, and packages for different platforms.
+Desktop packages are available for Windows, macOS and Linux. The Server edition runs on supported Windows, macOS and Linux hosts and has an official Docker image. The Android app is in beta. See the [installation overview](../getting-started/installation.md).
 
 ### Why does macOS show RClone Manager as “damaged” or block it from opening?
 
-**Category:** installation
-**Tags:** macOS, Gatekeeper, notarization
-
-Currently, **RClone Manager is not notarized or signed with an Apple developer certificate**. Since this is a free and open-source project released under the **GPL-3 (or later)** license, we do not pay the **$99/year fee** that Apple requires for notarization.
-
-Because of this, **macOS Gatekeeper** may show the app as “damaged” or prevent it from opening.
+Gatekeeper can block a downloaded build that macOS cannot verify. Check that you downloaded it from the official release or Homebrew tap, then follow [macOS troubleshooting](../support/troubleshooting-macos.md).
 
 ### How do I install RClone Manager?
 
-**Category:** installation  
-**Tags:** installation, setup
-
-Download the appropriate installer for your platform from our Downloads page. For Windows, use the MSI installer. For macOS, download the DMG file. For Linux, you can use the AppImage, DEB package, or RPM package depending on your distribution. Detailed installation instructions are available in our documentation.
+Open [Downloads](/downloads) for packages or use the [installation guides](../getting-started/installation.md) for package manager commands, drivers and first launch.
 
 ### Do I need to install rclone separately?
 
-**Category:** installation  
-**Tags:** rclone, dependency
-
-No, RClone Manager includes rclone as a bundled dependency. However, you can also use your own rclone installation by specifying the path in the settings if preferred.
+For Desktop and standalone Server, the app can use a system Rclone binary or guide you through downloading one. The official Docker image includes Rclone. Android uses an embedded engine. See [Rclone engine updates](../getting-started/updates.md) for how to check or change the active binary.
 
 ### What are the system requirements?
 
-**Category:** installation  
-**Tags:** requirements, system, hardware
+Requirements depend on the edition, platform and operations you use. For example, Desktop on Windows uses WebView2, and mounting needs a filesystem driver. Use the [platform guides](../getting-started/installation.md) or [Server requirements](../getting-started/installation-server.md#download-the-standalone-server).
 
-RClone Manager requires a minimum of 4GB RAM and 100MB disk space. For Windows: Windows 10 version 1903 or later. For macOS: macOS 10.15 (Catalina) or later. For Linux: Any modern distribution with desktop environment support.
-
----
-
-## [[icon:settings.primary]] Configuration
+## Configuration
 
 ### How do I set up my first cloud remote?
 
-**Category:** configuration  
-**Tags:** setup, remote, cloud
-
-After launching RClone Manager, click "Add Remote" and follow the setup wizard. You'll select your cloud provider (Google Drive, Dropbox, OneDrive, etc.), authenticate with your account, and configure the settings. The app will guide you through the OAuth process for supported providers.
+Open **+** and choose **Quick Remote** or **Detailed Remote**. Select a provider and follow its authentication steps. [Remote management](remote-management.md) covers OAuth and advanced provider options.
 
 ### Where is my configuration stored?
 
-**Category:** configuration  
-**Tags:** config, location, storage
-
-RClone Manager stores configuration in the standard rclone config file location. You can also specify a custom config file path in settings. The app supports encrypted config files for added security.
+Rclone uses `rclone.conf` for storage connections. On first run you can select the default config path or provide a custom one. [Configuration](../getting-started/configuration.md) links to the settings and data paths for each edition.
 
 ### How do I encrypt my cloud storage?
 
-**Category:** configuration  
-**Tags:** encryption, security, crypt
-
-RClone Manager supports rclone's crypt functionality. You can create an encrypted remote that wraps around your existing cloud storage remote. This provides client-side encryption, ensuring your files are encrypted before being uploaded to the cloud.
+Use a [Rclone crypt remote](https://rclone.org/crypt/) to encrypt files before storing them on the underlying remote. To protect credentials saved in `rclone.conf`, use [configuration encryption](remote-management.md#7-securing-your-configuration-encryption).
 
 ### Can I use multiple accounts for the same provider?
 
-**Category:** configuration  
-**Tags:** multiple, accounts, remotes
+Yes. Create a separate remote with a distinct name and sign in with the appropriate account for each one.
 
-Yes, you can configure multiple remotes for the same cloud provider using different accounts. Each remote will have its own configuration and authentication. This is useful for separating personal and work accounts.
-
----
-
-## [[icon:rocket_launch.primary]] Usage
+## Usage
 
 ### What's the difference between Sync and Copy?
 
-**Category:** usage  
-**Tags:** sync, copy, operations
-
-Copy transfers files from source to destination without deleting anything. Sync makes the destination identical to the source by copying new/changed files and deleting files that don't exist in the source. Use Copy for backups, Sync for mirroring.
+**Copy** transfers new or changed files. **Sync** also removes destination files that are absent from the source. Use [Dry Run](sync-and-transfer.md) to review the changes before starting a sync.
 
 ### How do I mount a remote as a drive?
 
-**Category:** usage  
-**Tags:** mount, drive, vfs
+Create or select a mount profile on the remote's **Mount** tab and choose a destination on the machine running Rclone. See [Mounting drives](mounting.md) for host requirements and how to unmount.
 
-Select your configured remote and click "Mount". Choose a mount point (drive letter on Windows, directory on Linux/macOS) and configure VFS options as needed. The remote will appear as a local drive that you can access through your file manager.
-
----
-
-## [[icon:auto_awesome.primary]] Features
+## Features
 
 ### Which cloud storage providers are supported?
 
-**Category:** features  
-**Tags:** providers, cloud, storage
-
-RClone Manager supports all cloud providers that rclone supports, including Google Drive, Dropbox, OneDrive, Amazon S3, Box, pCloud, MEGA, FTP, SFTP, and many more. The full list includes over 40 different storage providers.
+RClone Manager uses the providers available in the connected Rclone engine. See the [upstream storage provider list](https://rclone.org/overview/) for capabilities and configuration.
 
 ### Can I limit bandwidth usage?
 
-**Category:** features  
-**Tags:** bandwidth, limit, performance
-
-Yes, RClone Manager includes bandwidth limiting options. You can set upload and download limits globally in settings or per-operation. This is useful for preventing the app from consuming all your internet bandwidth.
+Use **Bandwidth Limit** on the dashboard for the active backend, or set options when configuring an individual job.
 
 ### Does RClone Manager auto-update?
 
-**Category:** features  
-**Tags:** updates, auto-update, version
-
-Yes, for most installations. The Windows installer, macOS app, AppImage, portable builds and the standalone server update themselves; installations managed by a package manager (AUR, `.deb`, `.rpm`, Flatpak, Docker) only announce new versions and are updated with that package manager. Nothing is installed without your confirmation, and you can check for updates manually in the About section. See [Updates & Upgrades](../getting-started/updates.md).
+Update behavior depends on how you installed the app. See [Updates & Upgrades](../getting-started/updates.md) for which installers can update in-app and which use a package manager or container image.
 
 ### Is RClone Manager open source?
 
-**Category:** features  
-**Tags:** open-source, github, community
+Yes. See the [license](../development/license.md) and the [application source](https://github.com/Zarestia-Dev/rclone-manager).
 
-Yes, RClone Manager is completely open source. You can view the source code, contribute to development, report issues, and suggest features on our GitHub repository. We welcome community contributions and feedback.
-
----
-
-## [[icon:build.primary]] Troubleshooting
+## Troubleshooting
 
 ### I'm having connection issues with my remote
 
-**Category:** troubleshooting  
-**Tags:** connection, network, auth
-
-First, check your internet connection and ensure the cloud provider's service is operational. Try refreshing your authentication tokens by going to the remote settings. Check firewall settings and proxy configuration if applicable. If issues persist, check our troubleshooting guide.
+Open the remote in **File Browser** to check whether Rclone can list its files. Review the error for expired authorization, permission problems or a provider outage. On Server, check connectivity from the server host or container. See [Troubleshooting](../support/troubleshooting.md).
 
 ### Transfers are slow, how can I improve performance?
 
-**Category:** troubleshooting  
-**Tags:** performance, speed, optimization
+Check the job report for retries or provider rate limits, then check the global bandwidth limit and the profile’s own options. See [Sync and transfer jobs](sync-and-transfer.md) and [Template management](template-management.md) before adjusting concurrency or caching.
 
-Try adjusting the number of transfer threads in settings, check your bandwidth limits, ensure you have sufficient disk space, and verify your network connection. For cloud providers, check if you're hitting API rate limits. VFS cache settings can also affect mount performance.
+## Getting help
 
----
-
-## [[icon:help.primary]] Getting Help
-
-If you can't find the answer to your question here, try these resources:
-
-- **[GitHub Discussions](https://github.com/Zarestia-Dev/rclone-manager/discussions)** - Ask questions and get community help
-- **[Report Issues](https://github.com/Zarestia-Dev/rclone-manager/issues)** - Found a bug? Report it here
-- **[Documentation](../getting-started/home.md)** - Comprehensive guides and tutorials
-- **[rclone Documentation](https://rclone.org/docs/)** - Official rclone documentation for advanced features
+Use [Community and support](/community) to find Discussions, report a bug or contribute a correction to the docs.

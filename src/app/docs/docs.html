@@ -1,203 +1,124 @@
-<div class="page-container animate-fade-in">
-  <div class="docs-detail-layout">
-    <!-- Sidebar Navigation -->
-    @if (!viewport.isMobile()) {
-      <aside class="docs-sidebar animate-fade-in-left">
-        <!-- Search -->
-        <div class="sidebar-search-wrap">
-          <div class="sidebar-search">
-            <mat-icon>search</mat-icon>
-            <input
-              type="text"
-              placeholder="Search docs..."
-              [value]="searchService.searchQuery()"
-              (input)="onSearchInput($event)"
-              (focus)="isSearchFocused.set(true)"
-              (blur)="onSearchBlur()"
-              (keydown)="onSearchKeydown($event)"
-              (keydown.escape)="searchService.searchQuery.set('')"
-              aria-label="Search documentation"
-            />
-            @if (searchService.isIndexing()) {
-              <mat-spinner diameter="14" class="search-spinner"></mat-spinner>
-            }
-          </div>
+<div class="docs-layout">
+  <a class="skip-docs" href="#documentation-content" (click)="skipToContent($event)"
+    >Skip to guide</a
+  >
+  <aside class="docs-sidebar">
+    <app-docs-search (resultSelected)="selectItem($event.item, $event.event, $event.term)" />
 
-          <!-- Results overlay - sibling not child, avoids height clip -->
-          @if (searchService.searchQuery().length >= 2 && isSearchFocused()) {
-            <div class="search-results-overlay animate-fade-in-up">
-              <div class="results-header">
-                <span
-                  >{{ searchService.searchHits().length }} Result{{
-                    searchService.searchHits().length !== 1 ? 's' : ''
-                  }}</span
-                >
-              </div>
-              <div class="results-list">
-                @for (hit of searchService.searchHits(); track hit.item.title; let i = $index) {
-                  <div
-                    class="search-hit"
-                    [class.focused]="searchFocusIndex() === i"
-                    (mouseenter)="searchFocusIndex.set(i)"
-                    (mousedown)="$event.preventDefault()"
-                    (click)="selectItem(hit.item, searchService.searchQuery())"
-                    (keydown.enter)="selectItem(hit.item, searchService.searchQuery())"
-                    tabindex="0"
-                    role="button"
-                  >
-                    <div class="hit-meta">
-                      <mat-icon>{{ hit.item.icon || 'description' }}</mat-icon>
-                      <span class="hit-section">{{ hit.sectionTitle }}</span>
-                    </div>
-                    <div class="hit-title">{{ hit.item.title }}</div>
-                    <div class="hit-snippet" [innerHTML]="hit.snippet"></div>
-                  </div>
-                } @empty {
-                  <div class="no-results">
-                    @if (searchService.isIndexing()) {
-                      <div class="indexing-feedback">
-                        <mat-icon svgIcon="spinner"></mat-icon>
-                        <p>Updating search index...</p>
-                      </div>
-                    } @else {
-                      No matches for "{{ searchService.searchQuery() }}"
-                    }
-                  </div>
-                }
-              </div>
-            </div>
+    <nav class="sidebar-sections" aria-label="Documentation pages" #sidebarNav>
+      @for (section of docService.docSections(); track section.title) {
+        <div class="sidebar-section">
+          <h2>{{ section.title }}</h2>
+          @for (item of section.items; track item.title) {
+            <ng-container *ngTemplateOutlet="sidebarLink; context: { $implicit: item }" />
           }
         </div>
-
-        <div class="sidebar-sections">
-          @for (section of docService.docSections(); track section.title) {
-            <div class="sidebar-section">
-              <h3 class="sidebar-section-title">{{ section.title }}</h3>
-              <div class="sidebar-items">
-                @for (item of section.items; track item.title) {
-                  <button
-                    mat-button
-                    class="sidebar-item"
-                    [class.active]="selectedItem()?.title === item.title"
-                    (click)="selectItem(item)"
-                    [matTooltip]="item.description || ''"
-                    matTooltipPosition="right"
-                  >
-                    <mat-icon class="main-icon">{{ item.icon || 'description' }}</mat-icon>
-                    <span class="item-title">{{ item.title }}</span>
-                    @if (item.isExternal) {
-                      <mat-icon class="external-icon">open_in_new</mat-icon>
-                    }
-                  </button>
-                }
-              </div>
-            </div>
-          }
-
-          <div class="sidebar-section">
-            <h3 class="sidebar-section-title">Quick Links</h3>
-            <div class="sidebar-items">
-              @for (link of docService.quickLinks(); track link.title) {
-                <button mat-button class="sidebar-item" (click)="openExternalLink(link.url)">
-                  <mat-icon class="main-icon">{{ link.icon }}</mat-icon>
-                  <span class="item-title">{{ link.title }}</span>
-                  <mat-icon class="external-icon">open_in_new</mat-icon>
-                </button>
-              }
-            </div>
-          </div>
-        </div>
-      </aside>
-    }
-
-    <!-- Content Area -->
-    <div class="docs-content-wrapper">
-      <div class="docs-content-main">
-        <div class="docs-content-card animate-fade-in-up">
-          @if (loading()) {
-            <div class="loading-overlay">
-              <mat-spinner diameter="48"></mat-spinner>
-              <p>Loading Documentation...</p>
-            </div>
-          }
-
-          @if (selectedItem()) {
-            <article class="markdown-body" [innerHTML]="renderedContent()" #contentArea></article>
-
-            <mat-divider></mat-divider>
-
-            <div class="docs-footer">
-              <p>Found a mistake? Help us improve the docs!</p>
-              <button
-                mat-stroked-button
-                (click)="
-                  openExternalLink(
-                    'https://github.com/Zarestia-Dev/rclone-manager-website/blob/main/public/docs/' +
-                      selectedItem()?.assetPath
-                  )
-                "
-              >
-                <mat-icon>edit</mat-icon>
-                Edit this page on GitHub
-              </button>
-            </div>
-          } @else {
-            <div class="empty-state">
-              <mat-icon>description</mat-icon>
-              <p>Select a topic to start reading</p>
-            </div>
-          }
-        </div>
+      }
+      <div class="sidebar-section">
+        <h2>Quick links</h2>
+        @for (item of docService.quickLinks(); track item.title) {
+          <ng-container *ngTemplateOutlet="sidebarLink; context: { $implicit: item }" />
+        }
       </div>
+    </nav>
+  </aside>
 
-      <!-- Right Side Table of Contents -->
-      @if (toc().length > 0 && viewport.isWide()) {
-        <aside class="docs-toc-container animate-fade-in-right">
-          <div class="toc-card">
-            <h4 class="toc-title">
-              <mat-icon>list</mat-icon>
-              On this page
-            </h4>
-            <nav class="toc-nav" #tocNav>
-              @if (tocLinks().length > 0) {
-                <svg class="toc-tree-svg">
-                  <path [attr.d]="bgPathD()" class="connector-line-bg" />
-                  <path
-                    [attr.d]="bgPathD()"
-                    class="connector-line-active"
-                    [style.stroke-dasharray]="activeDashArray()"
-                    [style.stroke-dashoffset]="activeDashOffset()"
-                    [class.visible]="markerVisible()"
-                  />
-                </svg>
-              }
-
-              @for (link of tocLinks(); track link.id; let i = $index) {
-                <a
-                  [href]="'#' + link.id"
-                  class="toc-link"
-                  [class.active]="activeTocId() === link.id"
-                  [class]="'level-rel-' + link.relLevel"
-                  (click)="scrollToSection(link.id, $event)"
-                >
-                  {{ link.text }}
-                </a>
-              }
-            </nav>
-          </div>
-        </aside>
+  <div class="docs-content-main">
+    <div class="reading-bar">
+      <div class="reading-context">{{ currentSection()?.title || 'Documentation' }}</div>
+      <button type="button" class="browse-docs" (click)="openNavSheet()">
+        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        Browse docs
+      </button>
+      @if (!viewport.isWide() && tocLinks().length) {
+        <app-docs-toc
+          #inlineContents
+          [inline]="true"
+          [links]="tocLinks()"
+          [slug]="currentSlug"
+          [activeId]="activeTocId()"
+          (sectionSelected)="scrollToSection($event.id, $event.event)"
+        />
       }
     </div>
+
+    <div
+      id="documentation-content"
+      class="docs-content-card"
+      tabindex="-1"
+      [attr.aria-busy]="state() === 'loading'"
+      #guide
+    >
+      @switch (state()) {
+        @case ('loading') {
+          <div class="article-skeleton" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        }
+        @case ('ready') {
+          <article
+            class="markdown-body docs-article"
+            [innerHTML]="renderedContent()"
+            #contentArea
+          ></article>
+          <div class="docs-footer">
+            <span>Help improve this guide</span>
+            <a [href]="editHref()" target="_blank" rel="noopener noreferrer">
+              <mat-icon aria-hidden="true">edit</mat-icon>
+              Edit on GitHub
+            </a>
+          </div>
+        }
+        @case ('error') {
+          <div class="docs-state" role="alert">
+            <mat-icon aria-hidden="true">cloud_off</mat-icon>
+            <h1>Couldn’t load this page</h1>
+            <p>Try again to reload {{ selectedItem()?.title }}.</p>
+            <button type="button" mat-stroked-button (click)="loadContent()">Try again</button>
+          </div>
+        }
+        @case ('missing') {
+          <div class="docs-state">
+            <mat-icon aria-hidden="true">find_in_page</mat-icon>
+            <h1>Documentation page not found</h1>
+            <a mat-stroked-button routerLink="/docs/home">Documentation overview</a>
+          </div>
+        }
+      }
+    </div>
+    <span class="visually-hidden" role="status">
+      {{ state() === 'loading' ? 'Loading documentation' : copyMessage() }}
+    </span>
   </div>
 
-  @if (viewport.isMobile()) {
-    <button
-      mat-fab
-      class="docs-mobile-fab"
-      (click)="openNavSheet()"
-      aria-label="Open documentation menu"
-    >
-      <mat-icon>menu_book</mat-icon>
-    </button>
+  @if (viewport.isWide() && tocLinks().length) {
+    <app-docs-toc
+      [links]="tocLinks()"
+      [slug]="currentSlug"
+      [activeId]="activeTocId()"
+      (sectionSelected)="scrollToSection($event.id, $event.event)"
+    />
   }
 </div>
+
+<ng-template #sidebarLink let-item>
+  <a
+    class="sidebar-item"
+    [attr.aria-current]="selectedItem() === item ? 'page' : null"
+    [href]="itemHref(item)"
+    [attr.target]="item.isExternal ? '_blank' : null"
+    [attr.rel]="item.isExternal ? 'noopener noreferrer' : null"
+    (click)="selectItem(item, $event)"
+  >
+    <mat-icon aria-hidden="true">{{ item.icon || 'description' }}</mat-icon>
+    <span>{{ item.title }}</span>
+    @if (item.isExternal) {
+      <mat-icon class="external-icon" aria-hidden="true">open_in_new</mat-icon>
+    }
+  </a>
+</ng-template>

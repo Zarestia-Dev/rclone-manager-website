@@ -23,15 +23,14 @@ See **Moving from RClone Manager Headless** below.
 
 ## [[icon:download.primary]] Download the standalone server
 
-Choose a **Server** archive from [Downloads](https://hakanismail.info/zarestia/rclone-manager/downloads)
-with Server mode selected, or from the
+Open [Downloads](/downloads), select **Server** in the navigation bar and choose a **Server** archive. You can also browse the
 [server releases](https://github.com/Zarestia-Dev/rclone-manager/releases) (tagged `server-v<version>`, `headless-v<version>` up to 0.3.7).
 
-| OS      | Architectures   | Archive                               |
-| ------- | --------------- | ------------------------------------- |
-| Linux   | x86_64, aarch64 | `server-linux-<arch>-<version>.zip`   |
-| Windows | x86_64, aarch64 | `server-windows-<arch>-<version>.zip` |
-| macOS   | x86_64, aarch64 | `server-macos-<arch>-<version>.zip`   |
+| OS      | Architectures | Archive                                              |
+| ------- | ------------- | ---------------------------------------------------- |
+| Linux   | x64, arm64    | `rclone-manager-server-<version>-linux-<arch>.zip`   |
+| Windows | x64, arm64    | `rclone-manager-server-<version>-windows-<arch>.zip` |
+| macOS   | x64, arm64    | `rclone-manager-server-<version>-macos-<arch>.zip`   |
 
 Each ZIP contains a `rclone-manager-server/` folder with the executable, `LICENSE`,
 a short `README.txt` and, on Linux, a systemd unit template. The executable embeds
@@ -53,8 +52,8 @@ Only assets actually published in a release appear on the download page.
 yay -S rclone-manager-server
 ```
 
-`rclone-manager-server` installs the server from the release's DEB. It depends
-only on `glibc`, `gcc-libs` and `dbus`, so it needs no GTK, WebKit or Xvfb. The
+`rclone-manager-server` installs the standalone server. Its runtime dependencies
+include `glibc`, `gcc-libs` and `dbus`. The
 package installs `/usr/bin/rclone-manager-server` with its menu entry, the
 `rclone-manager-server` systemd unit and the `rclone-manager` service user, whose
 home is `/var/lib/rclone-manager`. On a desktop, start it from the menu; on a
@@ -79,14 +78,14 @@ ExecStart=
 ExecStart=/usr/bin/rclone-manager-server --host 127.0.0.1 --port 8080
 ```
 
-Pacman owns `/usr/bin/rclone-manager-server`, so the application only announces new
-versions; update it with `yay -Syu rclone-manager-server`.
+To update through the package manager, run `yay -Syu rclone-manager-server`.
+See [Updates & Upgrades](updates.md) for how in-app updates work with this package.
 
 `rclone-manager-server` replaces the `rclone-manager-headless` AUR package. The
 AUR also has `rclone-manager-git`, the desktop app built from source, which needs
 GTK and WebKit.
 
-## [[icon:dns.primary]] Docker
+## [[icon:dns.primary]] Docker {#docker}
 
 ```bash
 docker run -d \
@@ -123,6 +122,14 @@ volumes:
 Start with `docker compose up -d`. Preserve both volumes across updates.
 See [configuration](../platform/configuration-server.md) for authentication,
 TLS, OAuth, user mapping and FUSE mounts.
+
+## First launch
+
+Open the server address in your browser. If the setup wizard appears, choose the Rclone configuration file on the server host or in the container, select **Classic Dashboard** and click **Get Started**. Add remotes with the **+** button or use entries from your existing configuration. The **Quick Remote Access** section lists those remotes, and **Job Information** shows transfer activity.
+
+![Server dashboard in a browser with three example remotes, bandwidth settings and job information](../assets/server-dashboard.webp)
+
+Use the [Server configuration guide](../platform/configuration-server.md) to change the listener or access settings, and the [first transfer walkthrough](getting-started.md#next-steps) to verify your setup.
 
 ## [[icon:storage.primary]] Unraid (Community Applications)
 
@@ -185,13 +192,13 @@ through the application's engine setup.
 
 Each release also has the server as packages for desktop machines:
 
-| Package       | File                                                              | Installs for     |
-| ------------- | ----------------------------------------------------------------- | ---------------- |
-| DEB           | `RClone.Manager.Server_<version>_<amd64\|arm64>.deb`              | All users        |
-| RPM           | `RClone.Manager.Server-<version>-1.<x86_64\|aarch64>.rpm`         | All users        |
-| Arch package  | `RClone.Manager.Server-<version>-1-<x86_64\|aarch64>.pkg.tar.zst` | All users        |
-| Windows setup | `RClone.Manager.Server_<version>_<x64\|arm64>-setup.exe`          | The current user |
-| Windows MSI   | `RClone.Manager.Server_<version>_<x64\|arm64>_en-US.msi`          | All users        |
+| Package       | File                                                             | Installs for     |
+| ------------- | ---------------------------------------------------------------- | ---------------- |
+| DEB           | `rclone-manager-server-<version>-linux-<x64\|arm64>.deb`         | All users        |
+| RPM           | `rclone-manager-server-<version>-linux-<x64\|arm64>.rpm`         | All users        |
+| Arch package  | `rclone-manager-server-<version>-linux-<x64\|arm64>.pkg.tar.zst` | All users        |
+| Windows setup | `rclone-manager-server-<version>-windows-<x64\|arm64>-setup.exe` | The current user |
+| Windows MSI   | `rclone-manager-server-<version>-windows-<x64\|arm64>.msi`       | All users        |
 
 They add a menu entry and update from inside the app: the DEB, RPM and Arch
 package through `pkexec`, which asks for the administrator password in the desktop

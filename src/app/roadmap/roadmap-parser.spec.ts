@@ -1,46 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import {
-  cleanDescription,
-  parseRoadmapResponse,
-  type GraphQLResponse,
-} from './roadmap-parser';
+import { cleanDescription, parseRoadmapResponse } from './roadmap-parser';
 
-const response: GraphQLResponse = {
+const response = {
   data: {
-    organization: {
-      projectV2: {
-        items: {
-          nodes: [
-            {
-              fieldValues: {
-                nodes: [
-                  { name: 'Yes', field: { name: 'Show on Web' } },
-                  { name: 'In Progress', field: { name: 'Status' } },
-                  { name: 'High', field: { name: 'Priority' } },
-                  { name: 'Feature', field: { name: 'Category' } },
-                  { name: 'Short-Term', field: { name: 'Timeline' } },
-                  { text: '## Heading\n- item\n', field: { name: 'Description' } },
-                ],
-              },
-              content: { title: 'Remote Management', body: 'Body', url: 'https://example.com/1' },
-            },
-            {
-              fieldValues: {
-                nodes: [
-                  { name: 'No', field: { name: 'Show on Web' } },
-                  { name: 'Done', field: { name: 'Status' } },
-                ],
-              },
-              content: { title: 'Hidden Item' },
-            },
-            {
-              fieldValues: {
-                nodes: [{ name: 'Done', field: { name: 'Status' } }],
-              },
-              content: { title: 'Untitled fallback' },
-            },
-          ],
-        },
+    node: {
+      items: {
+        pageInfo: { hasNextPage: true, endCursor: 'next' },
+        nodes: [
+          {
+            showOnWeb: { name: 'Yes' },
+            status: { name: 'In Progress' },
+            priority: { name: 'High' },
+            category: { name: 'Feature' },
+            timeline: { name: 'Short-Term' },
+            description: { text: '## Heading\n- item\n' },
+            content: { title: 'Remote Management', body: 'Body', url: 'https://example.com/1' },
+          },
+          { showOnWeb: { name: 'No' }, content: { title: 'Hidden Item' } },
+          { content: { title: 'No visibility field' } },
+          null,
+        ],
       },
     },
   },
@@ -72,8 +51,13 @@ describe('parseRoadmapResponse', () => {
     expect(item.description).toBe('item');
   });
 
-  it('handles an empty or malformed response', () => {
-    expect(parseRoadmapResponse({} as GraphQLResponse).items).toEqual([]);
+  it('returns the cursor for the next page', () => {
+    expect(parseRoadmapResponse(response).nextCursor).toBe('next');
+  });
+
+  it('rejects missing or malformed project data', () => {
+    expect(() => parseRoadmapResponse({})).toThrow();
+    expect(() => parseRoadmapResponse({ data: { node: null } })).toThrow();
   });
 });
 
@@ -86,6 +70,7 @@ describe('cleanDescription', () => {
 
   it('truncates long descriptions', () => {
     expect(cleanDescription('a'.repeat(300))).toHaveLength(200);
+    expect(cleanDescription('word '.repeat(45))).toBe(`${'word '.repeat(38)}word…`);
   });
 
   it('returns an empty string for empty input', () => {

@@ -1,114 +1,142 @@
-export interface HeroModeContent {
-  title: string;
-  subtitle: string;
-  techStack: string;
-}
+import type { AppMode } from '../core/mode.service';
 
-export interface HeroAction {
+interface HeroPreview {
+  src: string;
+  alt: string;
   label: string;
-  icon: string;
-  /** Router path. Use '' for the home route. */
-  path: string;
-  type: 'primary' | 'accent';
+  fragment: string;
 }
 
-export interface Feature {
+interface HeroModeContent {
+  title: string;
+  description: string;
+  downloadLabel: string;
+  guideLabel: string;
+  guideSlug: string;
+  previews: readonly [HeroPreview, ...HeroPreview[]];
+}
+
+interface Feature {
   title: string;
   icon: string;
   description: string;
+  guide: string;
+  slug: string;
 }
 
-export const HERO_CONTENT = {
+export const HERO_CONTENT: Record<AppMode, HeroModeContent> = {
   desktop: {
     title: 'RClone Manager',
-    subtitle: 'A powerful, cross-platform GUI for managing Rclone remotes with style and ease.',
-    techStack: 'Built with Angular 22 + Tauri · Linux • Windows • macOS • ARM Support',
-  } as HeroModeContent,
+    description: 'Browse cloud files, mount remotes as drives, and schedule transfers with Rclone.',
+    downloadLabel: 'Download Desktop',
+    guideLabel: 'Getting started',
+    guideSlug: 'getting-started',
+    previews: [
+      {
+        src: 'docs/assets/nautilus.png',
+        alt: 'Nautilus file manager showing folders and files on the Projects remote',
+        label: 'Nautilus file manager',
+        fragment: 'nautilus-file-explorer',
+      },
+      {
+        src: 'docs/assets/desktop-ui.png',
+        alt: 'Desktop dashboard with remote cards for Dropbox, Google Drive, and OneDrive',
+        label: 'Desktop dashboard',
+        fragment: 'desktop-dashboard',
+      },
+      {
+        src: 'docs/assets/mount-control.png',
+        alt: 'Mount Control showing mounted drives and saved mount profiles',
+        label: 'Mount Control',
+        fragment: 'mount-control',
+      },
+    ],
+  },
   server: {
     title: 'RClone Manager Server',
-    subtitle: 'Run it as a web server on your NAS, VPS or desktop, and manage it from the browser.',
-    techStack:
-      'Perfect for NAS, VPS, and remote systems. Official Docker support with security profiles.',
-  } as HeroModeContent,
-  actions: [
-    {
-      label: 'Download Now',
-      icon: 'download',
-      path: 'downloads',
-      type: 'primary',
-    },
-    {
-      label: 'View Documentation',
-      icon: 'description',
-      path: 'docs',
-      type: 'accent',
-    },
-  ] as HeroAction[],
-  scrollText: 'More Info',
+    description: 'Run Rclone jobs from your browser. Transfers continue after you close it.',
+    downloadLabel: 'Download Server',
+    guideLabel: 'Server installation',
+    guideSlug: 'installation-server',
+    previews: [
+      {
+        src: 'docs/assets/server-dashboard.webp',
+        alt: 'Server dashboard showing three cloud remotes, bandwidth controls, and job status',
+        label: 'Server dashboard',
+        fragment: 'server-dashboard',
+      },
+      {
+        src: 'docs/assets/general-remote.png',
+        alt: 'Remote overview with actions for browsing, mounting, and transferring files',
+        label: 'Remote Overview',
+        fragment: 'remote-overview',
+      },
+      {
+        src: 'docs/assets/job-watcher.png',
+        alt: 'Job Monitor showing transfer progress, speeds, and file results',
+        label: 'Job Monitor',
+        fragment: 'job-monitor-amp-file-report',
+      },
+    ],
+  },
 };
 
-export const DESKTOP_FEATURES: Feature[] = [
-  {
-    title: 'Mount Control',
-    icon: 'folder_open',
-    description: 'Mount remote storages as local drives. Seamlessly access your cloud files directly from your file explorer.',
-  },
-  {
-    title: 'Job Watcher',
-    icon: 'visibility',
-    description: 'Monitor ongoing operations in real-time. Track upload/download progress, speeds, and errors instantly.',
-  },
-  {
-    title: 'Serve Control',
-    icon: 'share',
-    description: 'Easily serve your remotes over HTTP, FTP, WebDAV, or DLNA. Share content on your local network with one click.',
-  },
-  {
-    title: 'Task Scheduler',
-    icon: 'schedule',
-    description: 'Automate your backups and sync jobs. Create recurring tasks with cron expressions or simple intervals.',
-  },
-  {
-    title: 'Remote Explorer',
-    icon: 'cloud',
-    description: 'Browse and manage files on your cloud storage without mounting. Upload, download, and organize files directly.',
-  },
-  {
-    title: 'Cross Platform',
-    icon: 'devices',
-    description: 'Native experience on Windows, macOS, and Linux. Consistent interface and performance across all systems.',
-  },
-];
+export function pickHeroPreview(mode: AppMode): HeroPreview {
+  const { previews } = HERO_CONTENT[mode];
+  return previews[Math.floor(Math.random() * previews.length)] ?? previews[0];
+}
 
-export const SERVER_FEATURES: Feature[] = [
-  {
-    title: 'Web Dashboard',
-    icon: 'dashboard',
-    description: 'Full-featured web interface to manage rclone from any browser. Control your server remotely with ease.',
-  },
-  {
-    title: 'Server Monitoring',
-    icon: 'analytics',
-    description: 'Keep track of your server status, bandwidth usage, and active connections through detailed charts.',
-  },
-  {
-    title: 'Remote Access',
-    icon: 'dns',
-    description: 'Access your storage securely from anywhere. Configure remote control with authentication and SSL support.',
-  },
-  {
-    title: 'Background Jobs',
-    icon: 'work_history',
-    description: 'Run long-running sync and copy operations in the background. Close the browser and let the server do the work.',
-  },
-  {
-    title: 'Docker Ready',
-    icon: 'layers',
-    description: 'Deploy instantly with our official Docker image. Supports flexible security profiles including Basic Auth and TLS/HTTPS out of the box.',
-  },
-  {
-    title: 'API Integration',
-    icon: 'api',
-    description: 'Extensible REST API for custom integrations. Build your own tools or scripts on top of RClone Manager.',
-  },
-];
+export const HOME_FEATURES: Record<AppMode, readonly Feature[]> = {
+  desktop: [
+    {
+      title: 'Browse and mount your storage',
+      icon: 'folder_open',
+      description:
+        'Open local folders and cloud remotes in Nautilus, or mount a remote so other apps can access it.',
+      guide: 'Mounting guide',
+      slug: 'mounting',
+    },
+    {
+      title: 'Track copies and syncs',
+      icon: 'sync',
+      description:
+        'Save transfer profiles and follow progress, transfer speed, and errors in the Job Watcher.',
+      guide: 'Transfer guide',
+      slug: 'sync-and-transfer',
+    },
+    {
+      title: 'Build visual workflows',
+      icon: 'account_tree',
+      description:
+        'Connect a folder watcher or a schedule to a transfer, then send a notification.',
+      guide: 'Workflow guide',
+      slug: 'workflows',
+    },
+  ],
+  server: [
+    {
+      title: 'Manage remotes from a browser',
+      icon: 'folder_open',
+      description:
+        'Browse files and manage mounts on a NAS or VPS through the same interface you use on Desktop.',
+      guide: 'Remote management',
+      slug: 'remote-management',
+    },
+    {
+      title: 'Run transfers in the background',
+      icon: 'sync',
+      description:
+        'Start a copy or sync, close the browser, and return to check progress in the Job Watcher.',
+      guide: 'Transfer guide',
+      slug: 'sync-and-transfer',
+    },
+    {
+      title: 'Schedule jobs on the server',
+      icon: 'schedule',
+      description:
+        'Run a profile on a schedule, when the service starts, or when files in a local folder change.',
+      guide: 'Scheduler guide',
+      slug: 'scheduler',
+    },
+  ],
+};

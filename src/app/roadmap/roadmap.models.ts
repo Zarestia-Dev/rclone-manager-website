@@ -10,5 +10,5 @@ export interface RoadmapItem {
 
 export interface RoadmapData {
   items: RoadmapItem[];
-  lastUpdated: string;
+  preview?: boolean;
 }

@@ -1,5 +1,3 @@
-import { SafeHtml } from '@angular/platform-browser';
-
 export interface DocItem {
   title: string;
   description?: string;
@@ -19,6 +17,6 @@ export interface DocSection {
 export interface SearchHit {
   item: DocItem;
   sectionTitle: string;
-  snippet: SafeHtml;
+  snippet: readonly { text: string; match: boolean }[];
   matchType: 'title' | 'content' | 'description';
 }

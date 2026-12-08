@@ -1,194 +1,256 @@
 import DOMPurify from 'dompurify';
-import { marked, Renderer, Token } from 'marked';
+import { marked, Renderer } from 'marked';
+import assets from './docs-assets.json';
+import { ICON_PATTERN, registerHeadingId } from './heading-id.mjs';
+
+export interface MarkdownHeading {
+  id: string;
+  text: string;
+  level: number;
+}
+
+interface MarkdownPage {
+  html: string;
+  headings: MarkdownHeading[];
+}
+
+const imageSizes: Readonly<Record<string, readonly number[]>> = assets.images;
 
 export interface RenderMarkdownOptions {
   /** Deployment prefix without trailing slash (e.g. `/zarestia/rclone-manager`). */
   basePath: string;
-  /** Path of the document relative to `public/docs`, e.g. `getting-started/home.md`. */
+  /** Path relative to public/docs (e.g. `getting-started/home.md`). */
   docPath: string;
-  /** Optional term to wrap in `<mark>` elements. */
   searchTerm?: string;
 }
 
-interface AlertStyle {
-  icon: string;
-  title: string;
-}
+const ALERTS = {
+  note: ['info', 'Note', 'accent'],
+  info: ['info', 'Info', 'accent'],
+  tip: ['lightbulb', 'Tip', 'primary'],
+  important: ['report_problem', 'Important', 'purple'],
+  warning: ['warning', 'Warning', 'orange'],
+  caution: ['dangerous', 'Caution', 'warn'],
+} as const;
 
-const ALERT_STYLES: Record<string, AlertStyle> = {
-  NOTE: { icon: 'info', title: 'Note' },
-  INFO: { icon: 'info', title: 'Info' },
-  TIP: { icon: 'lightbulb', title: 'Tip' },
-  IMPORTANT: { icon: 'report_problem', title: 'Important' },
-  WARNING: { icon: 'warning', title: 'Warning' },
-  CAUTION: { icon: 'dangerous', title: 'Caution' },
-};
-
-/**
- * Renders a documentation markdown file to sanitized HTML. All doc-specific
- * transforms (icons, alerts, search highlighting, asset paths) live here so the
- * page component only has to wire the resulting HTML into the DOM.
- */
-export function renderMarkdown(markdown: string, options: RenderMarkdownOptions): string {
-  const renderer = createRenderer(options.basePath, options.docPath);
-  let html = marked.parse(markdown, { renderer, gfm: true, breaks: true }) as string;
-
-  if (options.searchTerm && options.searchTerm.length >= 2) {
-    html = highlightSearchMatches(html, options.searchTerm);
-  }
-
-  html = processCustomIcons(html);
-  html = processAlerts(html);
-  html = resolveImageSources(html, options.docPath, options.basePath);
-
-  // DOMPurify drops `target` by default; it is safe here because every external
-  // link also carries rel="noopener noreferrer".
-  return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
-}
-
-/** Replaces `[[icon:name.color]]` with a Material Icons span. */
-export function processCustomIcons(html: string): string {
-  return html.replace(/\[\[icon:([a-z0-9_]+)(?:\.([a-z]+))?\]\]/g, (_match, name: string, color?: string) => {
-    const colorClass = color ? ` ${color}` : '';
-    return `<span class="material-icons md-icon${colorClass}">${name}</span>`;
+export function renderMarkdown(
+  markdown: string,
+  { basePath, docPath, searchTerm }: RenderMarkdownOptions,
+): MarkdownPage {
+  const renderer = createRenderer(basePath, docPath);
+  const html = marked.parse(markdown, { renderer, gfm: true, async: false });
+  const fragment = DOMPurify.sanitize(html, {
+    ADD_ATTR: ['target'],
+    RETURN_DOM_FRAGMENT: true,
   });
-}
+  const container = document.createElement('div');
+  if (fragment) container.append(fragment);
 
-/** Converts GitHub-style `> [!NOTE]` blockquotes into styled alert boxes. */
-export function processAlerts(html: string): string {
-  return html.replace(
-    /<blockquote>\s*<p>\[!(NOTE|INFO|TIP|IMPORTANT|WARNING|CAUTION)\]([\s\S]*?)<\/blockquote>/gi,
-    (_match, type: string, content: string) => {
-      const style = ALERT_STYLES[type.toUpperCase()];
-      return `
-        <div class="markdown-alert markdown-alert-${type.toLowerCase()}">
-          <p class="markdown-alert-title">
-            <span class="material-icons">${style.icon}</span>
-            ${style.title}
-          </p>
-          ${content}
-        </div>
-      `;
-    },
-  );
-}
-
-/** Highlights a search term in text nodes without touching HTML tags. */
-export function highlightSearchMatches(html: string, term: string): string {
-  if (!term || term.length < 2) return html;
-
-  const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const matcher = new RegExp(`(${escapedTerm})`, 'gi');
-
-  return html
-    .split(/(<[^>]*>)/)
-    .map((part) =>
-      part.startsWith('<')
-        ? part
-        : part.replace(matcher, '<mark class="content-highlight">$1</mark>'),
-    )
-    .join('');
-}
-
-/** Rewrites relative image sources so they resolve under the deployment base path. */
-export function resolveImageSources(html: string, docPath: string, basePath: string): string {
-  const docDir = docDirOf(docPath);
-  return html.replace(
-    /<img\s+([^>]*?)src=["']([^"']+)["']([^>]*?)>/gi,
-    (_match, before: string, src: string, after: string) =>
-      `<img ${before}src="${resolveAssetPath(docDir, src, basePath)}"${after}>`,
-  );
-}
-
-/** Resolves a markdown-relative asset path against the docs directory. */
-export function resolveAssetPath(docDir: string, href: string, basePath: string): string {
-  if (!href || /^(https?:|\/|data:)/i.test(href)) return href;
-
-  const parts = ['docs', ...docDir.split('/'), ...href.split('/')].filter(
-    (part) => part && part !== '.',
-  );
-  const resolved: string[] = [];
-  for (const part of parts) {
-    if (part === '..') resolved.pop();
-    else resolved.push(part);
+  const assetPrefix = `${basePath}/docs/`;
+  for (const image of container.querySelectorAll<HTMLImageElement>('img[src]')) {
+    const src = resolveAssetPath(docDirOf(docPath), image.getAttribute('src') ?? '', basePath);
+    if (src.startsWith(assetPrefix)) {
+      const path = decodeURIComponent(src.slice(assetPrefix.length).split(/[?#]/, 1)[0]);
+      const size = Object.hasOwn(imageSizes, path) ? imageSizes[path] : undefined;
+      if (size) {
+        const [naturalWidth, naturalHeight] = size;
+        const authorWidth = Number(image.getAttribute('width'));
+        const authorHeight = Number(image.getAttribute('height'));
+        const width =
+          authorWidth ||
+          (authorHeight ? Math.round((authorHeight * naturalWidth) / naturalHeight) : naturalWidth);
+        image.width = width;
+        image.height = Math.round((width * naturalHeight) / naturalWidth);
+      }
+    }
+    image.setAttribute('src', src);
+    image.setAttribute('loading', 'lazy');
+    image.setAttribute('decoding', 'async');
   }
-  return `${basePath}/${resolved.join('/')}`;
+  for (const link of container.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    if (/^(?:https?:)?\/\//i.test(link.getAttribute('href') ?? '')) link.target = '_blank';
+    if (link.target === '_blank') link.rel = 'noopener noreferrer';
+  }
+  decorateAlerts(container);
+  replaceIcons(container);
+  const headings = readHeadings(container);
+  if (searchTerm && searchTerm.trim().length >= 2) {
+    highlightText(container, searchTerm.trim());
+  }
+  decorateCodeBlocks(container);
+  for (const table of container.querySelectorAll('table')) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'markdown-table';
+    wrapper.tabIndex = 0;
+    wrapper.setAttribute('role', 'region');
+    wrapper.setAttribute('aria-label', 'Scrollable table');
+    table.replaceWith(wrapper);
+    wrapper.append(table);
+  }
+
+  return { html: container.innerHTML, headings };
+}
+
+function readHeadings(container: HTMLElement): MarkdownHeading[] {
+  return [...container.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]')].map((heading) => ({
+    id: heading.id,
+    text: [...textNodes(heading, '.material-icons, .heading-anchor')]
+      .map((node) => node.data)
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim(),
+    level: Number(heading.tagName[1]),
+  }));
+}
+
+function decorateCodeBlocks(container: HTMLElement): void {
+  for (const pre of container.querySelectorAll('pre')) {
+    const code = pre.querySelector('code');
+    const language = [...(code?.classList ?? [])].find((name) => name.startsWith('language-'));
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block-wrapper';
+    const toolbar = document.createElement('div');
+    toolbar.className = 'code-toolbar';
+    const label = document.createElement('span');
+    label.textContent = language?.slice('language-'.length) || 'Code';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy-btn';
+    button.innerHTML = '<span class="material-icons" aria-hidden="true">content_copy</span> Copy';
+    button.setAttribute('aria-label', 'Copy code');
+    toolbar.append(label, button);
+    pre.tabIndex = 0;
+    pre.replaceWith(wrapper);
+    wrapper.append(toolbar, pre);
+  }
+}
+
+function textNodes(container: HTMLElement, excluded: string): Text[] {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node instanceof Text && !node.parentElement?.closest(excluded)) nodes.push(node);
+  }
+  return nodes;
+}
+
+function replaceIcons(container: HTMLElement): void {
+  for (const node of textNodes(container, 'code, pre')) {
+    const matches = Array.from(node.data.matchAll(ICON_PATTERN));
+    if (!matches.length) continue;
+    let offset = 0;
+    const replacement = document.createDocumentFragment();
+    for (const match of matches) {
+      const [token, name, color] = match;
+      replacement.append(node.data.slice(offset, match.index));
+      const icon = document.createElement('span');
+      icon.className = color ? `material-icons md-icon ${color}` : 'material-icons md-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = name;
+      replacement.append(icon);
+      offset = match.index + token.length;
+    }
+    replacement.append(node.data.slice(offset));
+    node.replaceWith(replacement);
+  }
+}
+
+function highlightText(container: HTMLElement, term: string): void {
+  const matcher = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  for (const node of textNodes(container, '.material-icons, .heading-anchor')) {
+    if (!node.data.match(matcher)) continue;
+    let offset = 0;
+    const replacement = document.createDocumentFragment();
+    for (const match of node.data.matchAll(matcher)) {
+      replacement.append(node.data.slice(offset, match.index));
+      const mark = document.createElement('mark');
+      mark.className = 'content-highlight';
+      mark.textContent = match[0];
+      replacement.append(mark);
+      offset = match.index + match[0].length;
+    }
+    replacement.append(node.data.slice(offset));
+    node.replaceWith(replacement);
+  }
+}
+
+function decorateAlerts(container: HTMLElement): void {
+  for (const quote of container.querySelectorAll('blockquote')) {
+    const paragraph = quote.firstElementChild;
+    const first = paragraph?.firstChild;
+    if (paragraph?.tagName !== 'P' || !(first instanceof Text)) continue;
+    const marker = /^\[!(NOTE|INFO|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i.exec(first.data);
+    if (!marker) continue;
+
+    const kind = marker[1].toLowerCase() as keyof typeof ALERTS;
+    const [icon, title, tone] = ALERTS[kind];
+    first.data = first.data.slice(marker[0].length);
+    if (!first.data) {
+      first.remove();
+      if (paragraph.firstElementChild?.tagName === 'BR') paragraph.firstElementChild.remove();
+    }
+    if (!paragraph.textContent?.trim() && !paragraph.children.length) paragraph.remove();
+
+    const alert = document.createElement('div');
+    alert.className = `markdown-alert markdown-alert-${kind}`;
+    alert.dataset['tone'] = tone;
+    const label = document.createElement('p');
+    label.className = 'markdown-alert-title';
+    label.innerHTML = `<span class="material-icons" aria-hidden="true">${icon}</span> ${title}`;
+    alert.append(label, ...quote.childNodes);
+    quote.replaceWith(alert);
+  }
+}
+
+export function resolveAssetPath(docDir: string, href: string, basePath: string): string {
+  if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(href)) return href;
+
+  const source = new URL(`${basePath}/docs/${docDir ? docDir + '/' : ''}`, 'https://docs.invalid');
+  const asset = new URL(href, source);
+  return asset.pathname + asset.search + asset.hash;
 }
 
 function createRenderer(basePath: string, docPath: string): Renderer {
-  const renderer = new marked.Renderer();
+  const renderer = new Renderer();
   const usedIds = new Set<string>();
-  const docDir = docDirOf(docPath);
+  const docRoute = docHref(basePath, docPath);
 
-  renderer.heading = ({ tokens, depth }: { tokens: Token[]; depth: number }): string => {
-    let text = marked.Parser.parseInline(tokens);
-    let id: string | null = null;
-
-    const idMatch = text.match(/\{#(.*?)\}/);
-    if (idMatch) {
-      id = idMatch[1];
-      text = text.replace(/\{#.*?\}/, '').trim();
-    }
-    if (!id) {
-      id = text
-        .replace(/\[\[icon:.*?\]\]/gi, '')
-        .replace(/icon:[a-z0-9_.-]+/gi, '')
-        .toLowerCase()
-        .replace(/<[^>]+>/g, '')
-        .replace(/[^\w\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-');
-    }
-
-    let uniqueId = id;
-    let counter = 1;
-    while (usedIds.has(uniqueId)) uniqueId = `${id}-${counter++}`;
-    usedIds.add(uniqueId);
-
-    return `<h${depth} id="${uniqueId}">${text}<a class="heading-anchor" href="#${uniqueId}" aria-label="Link to section">§</a></h${depth}>`;
+  renderer.heading = function ({ tokens, depth }) {
+    const { id, text } = registerHeadingId(this.parser.parseInline(tokens), usedIds);
+    return `<h${depth} id="${id}">${text}<a class="heading-anchor" href="${docRoute}#${id}" aria-label="Link to section"><span class="material-icons" aria-hidden="true">link</span></a></h${depth}>`;
   };
 
-  renderer.image = ({
-    href,
-    title,
-    text,
-  }: {
-    href: string;
-    title: string | null;
-    text: string;
-  }): string => {
-    const resolvedHref = resolveAssetPath(docDir, href, basePath);
-    return `<img src="${resolvedHref}" alt="${text}"${title ? ` title="${title}"` : ''}>`;
-  };
-
-  renderer.link = ({
-    href,
-    title,
-    tokens,
-  }: {
-    href: string;
-    title?: string | null;
-    tokens: Token[];
-  }): string => {
-    const text = marked.Parser.parseInline(tokens);
-    if (!href) return text;
-
-    if (/^(https?:|mailto:|tel:)/i.test(href)) {
-      return `<a href="${href}" target="_blank" rel="noopener noreferrer"${title ? ` title="${title}"` : ''}>${text}</a>`;
+  renderer.link = function ({ href, title, tokens }) {
+    const text = this.parser.parseInline(tokens);
+    const titleAttribute = title ? ` title="${escapeAttribute(title)}"` : '';
+    if (/^(?:https?:)?\/\//i.test(href)) {
+      return `<a href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer"${titleAttribute}>${text}</a>`;
     }
-
+    let url = href;
     if (href.startsWith('#')) {
-      return `<a href="${href}"${title ? ` title="${title}"` : ''}>${text}</a>`;
+      url = docRoute + href;
+    } else if (href.startsWith('/')) {
+      url = basePath + href;
+    } else if (!/^[a-z][a-z0-9+.-]*:/i.test(href)) {
+      const match = /^(.*?\.md)([?#].*)?$/i.exec(href);
+      url = match
+        ? docHref(basePath, match[1]) + (match[2] ?? '')
+        : resolveAssetPath(docDirOf(docPath), href, basePath);
     }
-
-    // Internal .md links become deep-linkable /docs/<slug> routes.
-    const slug = href.split('/').pop()?.replace(/\.md$/i, '').toLowerCase() ?? '';
-    return `<a href="${basePath}/docs/${slug}"${title ? ` title="${title}"` : ''}>${text}</a>`;
+    return `<a href="${escapeAttribute(url)}"${titleAttribute}>${text}</a>`;
   };
 
   return renderer;
 }
 
+function docHref(basePath: string, path: string): string {
+  return `${basePath}/docs/${path.split('/').pop()?.replace(/\.md$/i, '').toLowerCase()}`;
+}
+
 function docDirOf(docPath: string): string {
   return docPath.split('/').slice(0, -1).join('/');
+}
+
+function escapeAttribute(value: string): string {
+  return value.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

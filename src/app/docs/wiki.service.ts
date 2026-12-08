@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, map } from 'rxjs';
 import { Service, inject } from '@angular/core';
 import { GithubService } from '../shared/github/github.service';
 import { WEBSITE_DEFAULT_BRANCH, WEBSITE_REPO } from '../shared/github/repos';
@@ -16,38 +16,16 @@ export class WikiService {
   private readonly http = inject(HttpClient);
   private readonly github = inject(GithubService);
 
-  fetchSidebar(): Observable<string> {
-    return this.http
-      .get(`${getBaseHref()}docs/sidebar.md`, { responseType: 'text' })
-      .pipe(
-        catchError((error: unknown) => {
-          console.error('Failed to fetch the local sidebar, falling back to GitHub:', error);
-          return this.fetchFromGithub('sidebar.md').pipe(
-            catchError((githubError: unknown) => {
-              console.error('Failed to fetch the sidebar from GitHub:', githubError);
-              return of('');
-            }),
-          );
-        }),
-      );
-  }
-
   fetchPage(path: string): Observable<string> {
-    if (path.startsWith('http')) return of('');
-
-    return this.http
-      .get(`${getBaseHref()}docs/${path}`, { responseType: 'text' })
-      .pipe(
-        catchError((error: unknown) => {
-          console.error(`Failed to fetch local doc page "${path}", falling back to GitHub:`, error);
-          return this.fetchFromGithub(path).pipe(
-            catchError((githubError: unknown) => {
-              console.error(`Failed to fetch doc page "${path}" from GitHub:`, githubError);
-              return of('<p class="error-text">Error loading documentation content.</p>');
-            }),
-          );
-        }),
-      );
+    return this.http.get(`${getBaseHref()}docs/${path}`, { responseType: 'text' }).pipe(
+      map((content) => {
+        if (!content.trim() || /^\s*<!doctype html>/i.test(content)) {
+          throw new Error(`The Markdown asset is unavailable: ${path}`);
+        }
+        return content;
+      }),
+      catchError(() => this.fetchFromGithub(path)),
+    );
   }
 
   private fetchFromGithub(path: string): Observable<string> {

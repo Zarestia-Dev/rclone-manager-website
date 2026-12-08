@@ -4,12 +4,14 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "node scripts/build-search-index.js && ng build",
+    "build": "npm run docs:index && ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "test:coverage": "ng test --watch=false --coverage",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "docs:index": "node scripts/docs.mjs --write",
+    "docs:check": "node scripts/docs.mjs --check"
   },
   "prettier": {
     "printWidth": 100,
@@ -48,6 +50,7 @@
     "angular-cli-ghpages": "^3.1.2",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.16.0",
+    "image-size": "^2.3.0",
     "jsdom": "^31.0.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",

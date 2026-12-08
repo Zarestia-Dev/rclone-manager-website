@@ -1,80 +1,147 @@
-<div class="page-container">
-    <div class="page-header animate-fade-in-up">
-        <h1>Roadmap & Future</h1>
-        <p>See what's coming next and track our development progress.</p>
+<div class="content-page">
+  <header class="page-intro">
+    <div>
+      <h1>Roadmap</h1>
+      <p>Follow ongoing work, read unreleased changes, and track open issues.</p>
     </div>
-
-    <app-roadmap></app-roadmap>
-
-    <div class="split-grid">
-        <section class="incoming-section">
-            <div class="section-header">
-                <mat-icon ripple>auto_awesome</mat-icon>
-                <h2>Incoming Features</h2>
-                <span class="badge">Unreleased</span>
-            </div>
-
-            <div class="content-card" [class.loading]="isLoading()">
-                @if (isLoading()) {
-                <div class="loading-state">
-                    <mat-spinner diameter="40"></mat-spinner>
-                </div>
-                } @else if (incomingChanges().length > 0) {
-                <div class="changes-list">
-                    @for (section of incomingChanges(); track section.title) {
-                    <div class="change-group">
-                        <h3>{{ section.title }}</h3>
-                        <ul>
-                            @for (item of section.items; track item) {
-                            <li>{{ item }}</li>
-                            }
-                        </ul>
-                    </div>
-                    }
-                </div>
-                } @else {
-                <p class="empty-state">No unreleased changes found in changelog.</p>
-                }
-            </div>
-        </section>
-
-        <section class="issues-section">
-            <div class="section-header">
-                <mat-icon ripple>bug_report</mat-icon>
-                <h2>Development Issues</h2>
-                <span class="badge">{{ developmentIssues().length }} Open</span>
-            </div>
-
-            <div class="content-card" [class.loading]="isLoading()">
-                @if (isLoading()) {
-                <div class="loading-state">
-                    <mat-spinner diameter="40"></mat-spinner>
-                </div>
-                } @else if (developmentIssues().length > 0) {
-                <div class="issues-list">
-                    @for (issue of developmentIssues(); track issue.number) {
-                    <a [href]="issue.html_url" target="_blank" class="issue-item">
-                        <div class="issue-main">
-                            <span class="issue-number">#{{ issue.number }}</span>
-                            <span class="issue-title">{{ issue.title }}</span>
-                        </div>
-                        <div class="issue-meta">
-                            <div class="issue-labels">
-                                @for (label of issue.labels; track label.name) {
-                                <span class="label-chip" [style.border-color]="'#' + label.color">
-                                    {{ label.name }}
-                                </span>
-                                }
-                            </div>
-                            <span class="issue-date">{{ changelog.getRelativeTime(issue.updated_at) }}</span>
-                        </div>
-                    </a>
-                    }
-                </div>
-                } @else {
-                <p class="empty-state">No open issues found.</p>
-                }
-            </div>
-        </section>
+    <div class="page-actions">
+      <button
+        mat-button
+        type="button"
+        (click)="unreleasedPanel.focus({ preventScroll: true }); unreleasedPanel.scrollIntoView()"
+      >
+        <mat-icon>south</mat-icon>
+        Unreleased notes
+      </button>
+      <a mat-stroked-button [href]="roadmapUrl" target="_blank" rel="noopener noreferrer">
+        <mat-icon>arrow_outward</mat-icon>
+        GitHub project
+      </a>
     </div>
+  </header>
+
+  <app-roadmap />
+
+  <div class="development-grid">
+    <section
+      #unreleasedPanel
+      class="panel"
+      id="unreleased"
+      aria-labelledby="unreleased-heading"
+      tabindex="-1"
+    >
+      <header class="panel-heading">
+        <h2 id="unreleased-heading">Unreleased changes</h2>
+        @if (!changes.isLoading() && changes.hasValue()) {
+          <a [href]="changelogUrl()" target="_blank" rel="noopener noreferrer">View changelog</a>
+        }
+      </header>
+
+      <div class="branch-switch" role="group" aria-label="Changelog branch">
+        @for (branch of branches; track branch.name) {
+          <button
+            type="button"
+            [attr.aria-pressed]="selectedBranch() === branch.name"
+            (click)="selectedBranch.set(branch.name)"
+          >
+            <span>{{ branch.label }}</span>
+            <code>{{ branch.name }}</code>
+          </button>
+        }
+      </div>
+
+      @if (changes.isLoading()) {
+        <p class="roadmap-state" role="status">Loading the {{ selectedBranch() }} changelog…</p>
+      } @else if (changes.error()) {
+        <div class="roadmap-state">
+          <p role="status">
+            @if (changelogMissing()) {
+              No public changelog is available for <code>{{ selectedBranch() }}</code>.
+            } @else {
+              The <code>{{ selectedBranch() }}</code> changelog could not be loaded.
+            }
+          </p>
+          <button mat-stroked-button type="button" (click)="changes.reload()">Try again</button>
+        </div>
+      } @else if (changeSections().length) {
+        <div class="changes-list">
+          @for (section of changeSections(); track $index; let first = $first) {
+            <details class="change-group" [open]="first">
+              <summary>
+                <strong>{{ section.title }}</strong>
+                <span class="change-count">{{ section.entries.length }}</span>
+                <mat-icon>expand_more</mat-icon>
+              </summary>
+              <ul class="change-entries">
+                @for (entry of section.entries; track $index) {
+                  <li [innerHTML]="entry"></li>
+                }
+              </ul>
+            </details>
+          }
+        </div>
+      } @else {
+        <p class="roadmap-state" role="status">
+          No unreleased notes on <code>{{ selectedBranch() }}</code>.
+        </p>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="issues-heading">
+      <header class="panel-heading">
+        <h2 id="issues-heading">Open issues</h2>
+        <a [href]="issuesUrl" target="_blank" rel="noopener noreferrer">View all on GitHub</a>
+      </header>
+
+      @if (issues.isLoading()) {
+        <p class="roadmap-state" role="status">Loading open issues…</p>
+      } @else if (issues.error()) {
+        <div class="roadmap-state">
+          <p role="status">Open issues could not be loaded.</p>
+          <button mat-stroked-button type="button" (click)="issues.reload()">Try again</button>
+        </div>
+      } @else if (visibleIssues().length) {
+        <ul class="issues-list" role="list" id="roadmap-issues">
+          @for (issue of visibleIssues(); track issue.number) {
+            <li>
+              <a
+                [href]="issue.html_url"
+                class="issue-link"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="issue-main">
+                  <strong>{{ issue.title }}</strong>
+                  <span class="issue-meta">
+                    <span>#{{ issue.number }}</span>
+                    <time [attr.datetime]="issue.updated_at">{{
+                      issue.updated_at | date: 'MMM d, y'
+                    }}</time>
+                    @for (label of issue.labels; track label.name) {
+                      <span class="issue-label">{{ label.name }}</span>
+                    }
+                  </span>
+                </span>
+                <mat-icon>arrow_outward</mat-icon>
+              </a>
+            </li>
+          }
+        </ul>
+        @if (canExpandIssues()) {
+          <button
+            class="more-issues"
+            mat-button
+            type="button"
+            aria-controls="roadmap-issues"
+            [attr.aria-expanded]="allIssuesVisible()"
+            (click)="allIssuesVisible.set(!allIssuesVisible())"
+          >
+            {{ allIssuesVisible() ? 'Show fewer issues' : 'Show more issues' }}
+          </button>
+        }
+      } @else {
+        <p class="roadmap-state" role="status">No open issues found.</p>
+      }
+    </section>
+  </div>
 </div>

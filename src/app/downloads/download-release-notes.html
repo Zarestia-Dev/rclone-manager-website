@@ -1,0 +1,83 @@
+<section class="notes-panel" #notesPanel aria-labelledby="release-heading" tabindex="-1">
+  <header class="notes-heading">
+    <h2 id="release-heading">Release notes and history</h2>
+    <a [href]="changelogUrl" target="_blank" rel="noopener noreferrer">Full changelog on GitHub</a>
+  </header>
+
+  @if (release(); as latest) {
+    <details
+      class="latest-notes"
+      #releaseDetails
+      [open]="notesOpen()"
+      (toggle)="notesOpen.set(releaseDetails.open)"
+    >
+      <summary>
+        <strong>{{ mode() === 'server' ? 'Server' : 'Desktop' }} release notes</strong>
+        <span>{{ latest.tag_name }}</span>
+        <mat-icon>expand_more</mat-icon>
+      </summary>
+      @if (notesOpen()) {
+        @if (releaseBodyHtml(); as html) {
+          <article class="notes-content markdown-body version-highlights" [innerHTML]="html"></article>
+        } @else {
+          <p class="notes-content empty-notes">No notes were published for this release.</p>
+        }
+      }
+    </details>
+  }
+
+  <div class="history-heading">
+    <h3>Version history</h3>
+    @if (hasMoreVersions()) {
+      <button
+        mat-button
+        type="button"
+        aria-controls="download-history"
+        [attr.aria-expanded]="allVersionsVisible()"
+        (click)="toggleHistory()"
+      >
+        {{ allVersionsVisible() ? 'Show recent versions' : 'Show all versions' }}
+      </button>
+    }
+  </div>
+  @if (history.isLoading()) {
+    <p class="inline-state" role="status">Loading the changelog…</p>
+  } @else if (history.error()) {
+    <div class="inline-state">
+      <p role="status">The changelog could not be loaded.</p>
+      <button mat-button type="button" (click)="history.reload()">Try again</button>
+    </div>
+  } @else if (visibleVersions().length) {
+    <div class="history-list" id="download-history">
+      @for (version of visibleVersions(); track version.version) {
+        <details
+          class="history-entry"
+          name="download-version-history"
+          #entry
+          [open]="openHistoryVersion() === version.version"
+          (toggle)="historyVersionToggled(entry.open, version.version)"
+        >
+          <summary>
+            <strong>{{ version.version }}</strong>
+            <span>{{ version.date }}</span>
+            <mat-icon>expand_more</mat-icon>
+          </summary>
+          @if (openHistoryVersion() === version.version) {
+            <div class="notes-content markdown-body">
+              @for (section of version.sections; track section.title) {
+                <h4>{{ section.title }}</h4>
+                <ul>
+                  @for (item of section.entries; track $index) {
+                    <li [innerHTML]="item"></li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </details>
+      }
+    </div>
+  } @else {
+    <p class="inline-state" role="status">No version history is available.</p>
+  }
+</section>

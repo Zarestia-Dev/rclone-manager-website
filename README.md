@@ -121,6 +121,7 @@ Documentation is managed via Markdown files in the `public/docs/` directory.
 
 - Edit existing `.md` files or add new ones.
 - Update `public/docs/sidebar.md` to update the navigation menu.
+- Run `npm run docs:index` to regenerate the search index and documentation asset metadata. Use `npm run docs:check` to verify the generated files and documentation links.
 - Use `[[icon:name]]` syntax for inline Material Icons (see [CONTRIBUTING.md](CONTRIBUTING.md) for details).
 
 ### Static Pages

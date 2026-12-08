@@ -1,10 +1,9 @@
 <svg
     class="svg-logo"
-    [class.animate]="isAnimating()"
     [class.leaving]="isLeaving()"
     (click)="replayIntro()"
-    (keydown.enter)="replayIntro()"
-    (keydown.space)="replayIntro()"
+    (keydown.enter)="replayIntro($event)"
+    (keydown.space)="replayIntro($event)"
     viewBox="0 0 512 512"
     xmlns="http://www.w3.org/2000/svg"
     role="button"

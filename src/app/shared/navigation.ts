@@ -1,21 +1,10 @@
+import { RCLONE_MANAGER_REPO } from './github/repos';
+
 export interface NavLink {
   label: string;
   /** Router path. Use '' for the home route. */
   path: string;
   icon?: string;
-}
-
-export interface ExternalLink {
-  label: string;
-  url: string;
-  icon: string;
-}
-
-export interface SocialLink {
-  label: string;
-  url: string;
-  icon: string;
-  type?: 'primary' | 'accent' | 'warn';
 }
 
 /** In-app navigation links rendered in the navbar and footer. Map to Router paths. */
@@ -27,17 +16,10 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Community', path: 'community', icon: 'groups' },
 ];
 
-export const SOCIAL_LINKS: SocialLink[] = [
-  {
-    label: 'GitHub',
-    url: 'https://github.com/Zarestia-Dev/rclone-manager',
-    icon: 'code',
-    type: 'primary',
-  },
-  {
-    label: 'Report Issue',
-    url: 'https://github.com/Zarestia-Dev/rclone-manager/issues',
-    icon: 'bug_report',
-    type: 'warn',
-  },
+const PROJECT_URL = `https://github.com/${RCLONE_MANAGER_REPO}`;
+
+export const PROJECT_LINKS = [
+  { label: 'GitHub', url: PROJECT_URL },
+  { label: 'Discussions', url: `${PROJECT_URL}/discussions` },
+  { label: 'Report issue', url: `${PROJECT_URL}/issues/new/choose` },
 ];

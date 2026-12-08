@@ -1,8 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { SecurityContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
-import { DomSanitizer } from '@angular/platform-browser';
 import { DocsService } from './docs.service';
 import { DocsSearchService } from './docs-search.service';
 import { DocSection } from './docs.models';
@@ -59,7 +57,7 @@ describe('DocsSearchService', () => {
     service.searchQuery.set('cron');
     expect(service.searchHits()).toEqual([]);
 
-    service.startIndexing(SECTIONS);
+    service.startIndexing();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/docs/search-index.json').flush({
       'user-guide/scheduler.md': 'Use cron expressions to schedule jobs.',
@@ -73,7 +71,7 @@ describe('DocsSearchService', () => {
     http.verify();
   });
 
-  it('escapes HTML in snippets', () => {
+  it('returns literal text and separate match spans for snippets', () => {
     docs.docSections.set([
       {
         title: 'Security',
@@ -84,17 +82,43 @@ describe('DocsSearchService', () => {
     ]);
     service.searchQuery.set('tokens');
 
-    const snippet = TestBed.inject(DomSanitizer).sanitize(
-      SecurityContext.HTML,
-      service.searchHits()[0].snippet,
-    );
-    expect(snippet).toContain('&lt;');
-    expect(snippet).toContain('&gt;');
-    expect(snippet).toContain('<mark class="search-highlight">tokens</mark>');
+    expect(service.searchHits()[0].snippet).toEqual([
+      { text: 'Use <', match: false },
+      { text: 'tokens', match: true },
+      { text: '>', match: false },
+    ]);
+  });
+
+  it('reuses the page index after an invalid or missing prebuilt index', () => {
+    const http = TestBed.inject(HttpTestingController);
+    service.searchQuery.set('cron');
+    service.startIndexing();
+    service.startIndexing();
+    http.expectOne('/docs/search-index.json').flush(null, { status: 200, statusText: 'OK' });
+    http.expectOne('/docs/user-guide/mounting.md').flush('Mounting');
+    http.expectOne('/docs/user-guide/scheduler.md').flush('Use cron expressions.');
+
+    expect(service.isIndexing()).toBe(false);
+    expect(service.searchHits()[0]?.item.title).toBe('Scheduler');
+    service.startIndexing();
+    http.verify();
+  });
+
+  it('cancels index loading when the cache is cleared', () => {
+    const http = TestBed.inject(HttpTestingController);
+    service.startIndexing();
+    const request = http.expectOne('/docs/search-index.json');
+    service.clearMemoryCache();
+    expect(request.cancelled).toBe(true);
+    expect(service.isIndexing()).toBe(false);
+
+    service.startIndexing();
+    http.expectOne('/docs/search-index.json').flush({});
+    http.verify();
   });
 
   it('clears the index cache', () => {
-    service.startIndexing(SECTIONS);
+    service.startIndexing();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/docs/search-index.json').flush({ 'user-guide/scheduler.md': 'cron' });
     http.verify();

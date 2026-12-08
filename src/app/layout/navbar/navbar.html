@@ -16,19 +16,19 @@
       mat-icon-button
       (click)="toggleMobileMenu()"
       aria-label="Toggle navigation menu"
+      aria-controls="main-navigation"
+      [attr.aria-expanded]="isMobileMenuOpen()"
     >
       <mat-icon>{{ isMobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
     </button>
 
-    <div class="nav-links" [class.open]="isMobileMenuOpen()">
-      <button class="mode-toggle" (click)="toggleMode()" aria-label="Toggle desktop/server mode">
-        <span class="toggle-track">
-          <span class="toggle-indicator" [class.server]="modeService.currentMode() === 'server'">
-            <mat-icon>{{ modeService.modeIcon() }}</mat-icon>
-          </span>
-        </span>
-        <span class="toggle-label">{{ modeService.modeLabel() }}</span>
-      </button>
+    <div
+      id="main-navigation"
+      class="nav-links"
+      [class.open]="isMobileMenuOpen()"
+      [attr.inert]="viewport.isMobile() && !isMobileMenuOpen() ? '' : null"
+    >
+      <app-mode-switch />
 
       @for (link of navLinks; track link.label) {
         <a

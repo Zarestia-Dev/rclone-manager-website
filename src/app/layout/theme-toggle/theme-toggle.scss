@@ -27,7 +27,6 @@
       cursor: pointer;
       border-radius: 99px;
       outline: none;
-      -webkit-tap-highlight-color: transparent;
 
       &:focus-visible {
         background: rgba(var(--window-fg-color-rgb), 0.05);

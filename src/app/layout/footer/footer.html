@@ -1,59 +1,58 @@
 <footer class="footer">
   <div class="footer-container">
-    <div class="footer-content">
-      <div class="footer-section">
-        <div class="footer-logo">
-          <img src="rclone.svg" alt="RClone Manager" />
+    <div class="footer-main">
+      <div class="footer-identity">
+        <a class="footer-logo" routerLink="/" aria-label="RClone Manager home">
+          <img src="rclone.svg" alt="" width="36" height="36" />
           <span>RClone Manager</span>
-        </div>
-        <p class="footer-description">
-          A powerful desktop application for managing your cloud storage with Rclone.
-        </p>
+        </a>
+        <p>Manage Rclone remotes, transfers, and mounts on desktop and server.</p>
       </div>
 
-      <div class="footer-section">
-        <h4>Quick Links</h4>
-        <ul>
-          @for (link of navLinks; track link.label) {
-            <li>
-              <a
-                [routerLink]="link.path ? '/' + link.path : '/'"
-                routerLinkActive="active"
-                [routerLinkActiveOptions]="{ exact: link.path === '' }"
-                >{{ link.label }}</a
-              >
-            </li>
-          }
-        </ul>
-      </div>
-
-      <div class="footer-section">
-        <h4>Connect</h4>
-        <ul class="footer-link-list">
-          @for (link of socialLinks; track link.label) {
-            <li>
-              <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
-            </li>
-          }
-        </ul>
-        <div class="social-links">
-          @for (link of socialLinks; track link.label) {
-            <a
-              [href]="link.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              mat-icon-button
-              [attr.aria-label]="link.label"
-            >
-              <mat-icon>{{ link.icon }}</mat-icon>
-            </a>
-          }
+      <nav class="footer-nav" aria-label="Footer">
+        <div class="footer-group">
+          <h2>Explore</h2>
+          <ul role="list">
+            @for (link of navLinks; track link.path) {
+              <li>
+                <a
+                  class="footer-link"
+                  [routerLink]="['/', link.path]"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                >
+                  <mat-icon>{{ link.icon }}</mat-icon>
+                  <span>{{ link.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
         </div>
-      </div>
+
+        <div class="footer-group">
+          <h2>Project</h2>
+          <ul role="list">
+            @for (link of projectLinks; track link.url) {
+              <li>
+                <a
+                  class="footer-link project-link"
+                  [href]="link.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{{ link.label }}</span>
+                  <mat-icon>arrow_outward</mat-icon>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </nav>
     </div>
 
     <div class="footer-bottom">
-      <p>&copy; {{ currentYear }} RClone Manager. Licensed under GPLv3.</p>
+      <span>&copy; {{ currentYear }} RClone Manager</span>
+      <a routerLink="/docs/license">GPLv3 license</a>
     </div>
   </div>
 </footer>

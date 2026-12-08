@@ -1,72 +1,81 @@
-import { ChangelogVersion, DownloadPlatform } from './downloads.models';
-import { RCLONE_MANAGER_REPO } from '../shared/github/repos';
-import { GitHubRelease } from '../shared/github/github.models';
+import { DownloadPlatform } from './downloads.models';
 
 export const DESKTOP_PLATFORMS_CONFIG: DownloadPlatform[] = [
   {
     name: 'Windows',
+    guide: '/docs/installation-windows',
     icon: 'computer',
     description: 'For Windows 10/11 (x64 and ARM64)',
+    requirements: [
+      'The desktop interface uses Microsoft Edge WebView2 Runtime.',
+      'Mounting remotes requires WinFsp.',
+    ],
     downloads: [],
     packageManagers: [
       {
         name: 'Winget',
         command: 'winget install RClone-Manager.rclone-manager',
-        icon: 'terminal',
       },
       {
         name: 'Chocolatey',
         command: 'choco install rclone-manager',
-        icon: 'terminal',
       },
       {
         name: 'Scoop',
         command: 'scoop bucket add extras && scoop install rclone-manager',
-        icon: 'terminal',
       },
     ],
   },
   {
     name: 'macOS',
+    guide: '/docs/installation-macos',
     icon: 'laptop_mac',
-    description: 'For macOS 10.15+ (Intel and Apple Silicon)',
+    description: 'Desktop packages for Intel and Apple Silicon Macs.',
+    requirements: ['Mounting remotes requires macFUSE or FUSE-T.'],
     downloads: [],
     packageManagers: [
       {
         name: 'Homebrew',
-        command: 'brew tap Zarestia-Dev/zarestia && brew install rclone-manager',
-        icon: 'terminal',
+        command:
+          'brew tap Zarestia-Dev/zarestia && brew trust zarestia-dev/zarestia && brew install --cask rclone-manager',
       },
     ],
   },
   {
     name: 'Linux',
+    guide: '/docs/installation-linux',
     icon: 'memory',
     description: 'For Linux distributions (x64 and ARM64)',
+    requirements: [
+      'The desktop interface uses WebKitGTK 4.1; the system tray uses AppIndicator.',
+      'Mounting remotes requires FUSE 3.',
+    ],
     downloads: [],
     packageManagers: [
       {
         name: 'AUR',
         command: 'yay -S rclone-manager',
-        icon: 'terminal',
       },
       {
         name: 'AUR (Git)',
         command: 'yay -S rclone-manager-git',
-        icon: 'terminal',
       },
       {
         name: 'Flathub',
         command: 'flatpak install io.github.zarestia_dev.rclone-manager',
-        icon: 'terminal',
       },
     ],
   },
   {
     name: 'Android',
+    guide: '/docs/configuration-android',
     icon: 'android',
-    description:
-      'Android 7.0+. Choose ARM64 for most modern phones, or the APK matching your device.',
+    description: 'Choose the APK that matches your device’s supported Android ABI.',
+    requirements: [
+      'Android 7.0 or later (API 24).',
+      'Choose ARM64 for arm64-v8a, or select the matching build for your device.',
+      'Enable installation of APKs from outside the Play Store.',
+    ],
     downloads: [],
   },
 ];
@@ -74,49 +83,55 @@ export const DESKTOP_PLATFORMS_CONFIG: DownloadPlatform[] = [
 export const SERVER_PLATFORMS_CONFIG: DownloadPlatform[] = [
   {
     name: 'Windows (Server)',
-    icon: 'dns',
+    guide: '/docs/installation-server',
+    icon: 'computer',
     description:
-      'The setup (for you) or MSI (for all users) adds a menu entry and a tray; the ZIP runs anywhere.',
+      'Use Setup for the current user, MSI for a system-wide installation, or ZIP for manual extraction.',
+    requirements: [
+      'Choose the package for your Windows host’s architecture (x64 or ARM64).',
+      'Open the server interface in a web browser. Mounting remotes requires WinFsp on the host.',
+    ],
     downloads: [],
     packageManagers: [
       {
         name: 'Windows Setup Guide',
-        command: 'View Guide',
-        icon: 'description',
-        url: 'https://hakanismail.info/zarestia/rclone-manager/docs/configuration-server',
-        actionLabel: 'View Guide',
+        route: '/docs/configuration-server',
       },
     ],
   },
   {
     name: 'macOS (Server)',
-    icon: 'dns',
+    guide: '/docs/installation-server',
+    icon: 'laptop_mac',
     description: 'Standalone server archives for Intel and Apple Silicon.',
+    requirements: [
+      'Open the server interface in a web browser.',
+      'Mounting remotes requires macFUSE or FUSE-T on the host.',
+    ],
     downloads: [],
   },
   {
     name: 'Linux (Server)',
-    icon: 'dns',
-    description:
-      'glibc 2.35+ and D-Bus. The DEB and RPM add a menu entry and a tray; no GTK or WebKit needed.',
+    guide: '/docs/installation-server',
+    icon: 'memory',
+    description: 'Run the standalone archive or install a package for your distribution.',
+    requirements: [
+      'The native Linux archive requires glibc 2.35 or later and the D-Bus runtime library.',
+      'Mounting remotes requires FUSE on the host.',
+    ],
     downloads: [],
     packageManagers: [
       {
-        name: 'Docker',
+        name: 'Docker image',
         command: 'docker pull ghcr.io/zarestia-dev/rclone-manager:latest',
-        icon: 'layers',
       },
       {
         name: 'AUR',
         command: 'yay -S rclone-manager-server',
-        icon: 'terminal',
       },
       {
         name: 'Systemd Setup',
-        command: 'View Guide',
-        icon: 'description',
-        url: 'https://hakanismail.info/zarestia/rclone-manager/docs/configuration-server',
-        actionLabel: 'View Guide',
+        route: '/docs/configuration-server',
       },
     ],
   },
@@ -141,166 +156,6 @@ export const DOWNLOAD_TYPE_ORDER = [
 ];
 
 export const CHANGELOG_SECTION_ORDER = ['warning', 'added', 'changed', 'fixed', 'need-fix'];
-
-export const SECTION_ICONS: Record<string, string> = {
-  added: 'add_circle',
-  changed: 'edit',
-  fixed: 'bug_report',
-  warning: 'warning',
-  'need-fix': 'build',
-};
-
-export const FALLBACK_PLATFORMS: DownloadPlatform[] = [
-  {
-    name: 'Windows',
-    icon: 'computer',
-    description: 'For Windows 10/11 (x64 and ARM64)',
-    downloads: [
-      {
-        name: 'Download for Windows',
-        architecture: 'All',
-        size: 'Various',
-        url: `https://github.com/${RCLONE_MANAGER_REPO}/releases/latest`,
-      },
-      {
-        name: 'Download Portable (.zip)',
-        architecture: 'All',
-        size: 'Various',
-        url: `https://github.com/${RCLONE_MANAGER_REPO}/releases/latest`,
-      },
-    ],
-    packageManagers: [
-      {
-        name: 'Winget',
-        command: 'winget install RClone-Manager.rclone-manager',
-        icon: 'terminal',
-      },
-      {
-        name: 'Chocolatey',
-        command: 'choco install rclone-manager',
-        icon: 'terminal',
-      },
-      {
-        name: 'Scoop',
-        command: 'scoop bucket add extras && scoop install rclone-manager',
-        icon: 'terminal',
-      },
-    ],
-  },
-  {
-    name: 'macOS',
-    icon: 'laptop_mac',
-    description: 'For macOS 10.15+ (Intel and Apple Silicon)',
-    downloads: [
-      {
-        name: 'Download for macOS',
-        architecture: 'All',
-        size: 'Various',
-        url: `https://github.com/${RCLONE_MANAGER_REPO}/releases/latest`,
-      },
-    ],
-    packageManagers: [],
-  },
-  {
-    name: 'Linux',
-    icon: 'memory',
-    description: 'For Linux distributions (x64 and ARM64)',
-    downloads: [
-      {
-        name: 'Download for Linux',
-        architecture: 'All',
-        size: 'Various',
-        url: `https://github.com/${RCLONE_MANAGER_REPO}/releases/latest`,
-      },
-      {
-        name: 'Download Portable (.zip)',
-        architecture: 'All',
-        size: 'Various',
-        url: `https://github.com/${RCLONE_MANAGER_REPO}/releases/latest`,
-      },
-    ],
-    packageManagers: [
-      {
-        name: 'AUR',
-        command: 'yay -S rclone-manager',
-        icon: 'terminal',
-      },
-      {
-        name: 'AUR (Git)',
-        command: 'yay -S rclone-manager-git',
-        icon: 'terminal',
-      },
-      {
-        name: 'Flathub',
-        command: 'flatpak install io.github.zarestia_dev.rclone-manager',
-        icon: 'terminal',
-      },
-    ],
-  },
-  {
-    name: 'Android',
-    icon: 'android',
-    description: 'Android 7.0+. Visit GitHub releases for available APKs.',
-    downloads: [
-      {
-        name: 'View Android releases',
-        architecture: 'ARM64, ARMv7, x64, x86',
-        size: 'Various',
-        url: `https://github.com/${RCLONE_MANAGER_REPO}/releases`,
-      },
-    ],
-  },
-];
-
-export const FALLBACK_CHANGELOG: ChangelogVersion[] = [
-  {
-    version: 'Unable to Load',
-    date: 'Please visit GitHub',
-    isLatest: true,
-    changes: {
-      added: [
-        'GitHub API temporarily unavailable',
-        'Please visit the GitHub releases page for the latest information',
-        'All release data is normally fetched dynamically from GitHub',
-      ],
-    },
-  },
-];
-
-export const FALLBACK_RELEASE: GitHubRelease = {
-  tag_name: 'latest',
-  name: 'Latest Release',
-  published_at: new Date().toISOString(),
-  assets: [],
-  body: 'Please visit GitHub for release notes',
-  prerelease: false,
-  html_url: `https://github.com/${RCLONE_MANAGER_REPO}/releases/latest`,
-};
-
-export const FALLBACK_RELEASE_BODY_HTML = '<p>Please visit GitHub for release notes</p>';
-
-export const SYSTEM_REQUIREMENTS = [
-  {
-    icon: 'computer',
-    title: 'Windows',
-    requirements: ['Windows 10 version 1903 or later', '4 GB RAM minimum', '100 MB disk space'],
-  },
-  {
-    icon: 'laptop_mac',
-    title: 'macOS',
-    requirements: ['macOS 10.15 (Catalina) or later', '4 GB RAM minimum', '100 MB disk space'],
-  },
-  {
-    icon: 'memory',
-    title: 'Linux',
-    requirements: ['Modern Linux distribution', '4 GB RAM minimum', '100 MB disk space'],
-  },
-  {
-    icon: 'android',
-    title: 'Android',
-    requirements: ['Android 7.0 (API level 24) or later', '2 GB RAM minimum', '50 MB disk space'],
-  },
-];
 
 export const ARCHITECTURE_PATTERNS = {
   x64: ['x64', 'amd64', 'x86_64'],

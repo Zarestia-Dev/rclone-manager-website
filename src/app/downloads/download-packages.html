@@ -1,0 +1,101 @@
+<div class="platform-content">
+  <div class="file-panel">
+    <h4>Download files</h4>
+    @if (loading()) {
+      <p class="sr-status" role="status">Loading packages…</p>
+      <div class="file-placeholder" aria-hidden="true"><span></span><span></span></div>
+      <div class="file-placeholder" aria-hidden="true"><span></span><span></span></div>
+    } @else if (downloadGroups().length) {
+      <ul class="package-list" role="list">
+        @for (group of downloadGroups(); track group.label; let groupIndex = $index) {
+          <li class="package-group">
+            <strong [id]="'package-group-' + groupIndex">{{ group.label }}</strong>
+            <div class="package-variants">
+              @for (option of group.options; track option.name; let optionIndex = $index) {
+                @let labelId = 'package-file-' + groupIndex + '-' + optionIndex;
+                <a
+                  class="file-link"
+                  [href]="option.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-labelledby]="labelId + ' package-group-' + groupIndex"
+                >
+                  <mat-icon>{{ option.releasePage ? 'arrow_outward' : 'file_download' }}</mat-icon>
+                  <span [id]="labelId">
+                    @if (option.releasePage) {
+                      GitHub releases
+                    } @else {
+                      <strong>{{ option.architecture }}</strong>
+                      <small>
+                        @if (option.sizeBytes; as bytes) {
+                          {{ formatDownloadSize(bytes) }}
+                        }
+                        @if (option.releaseTag) {
+                          · {{ option.releaseTag }}
+                        }
+                      </small>
+                    }
+                  </span>
+                </a>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="inline-state" role="status">
+        {{
+          failed() ? 'Package files could not be loaded.' : 'No files are listed for this platform.'
+        }}
+      </p>
+    }
+  </div>
+
+  <aside class="install-options" aria-label="Installation options and requirements">
+    @if (platform().packageManagers?.length) {
+      <h4>Installation options</h4>
+      <ul class="command-list" role="list">
+        @for (entry of platform().packageManagers; track entry.name) {
+          <li>
+            @if ('route' in entry) {
+              <a class="command-row" [routerLink]="entry.route">
+                <strong>{{ entry.name }}</strong>
+                <mat-icon>chevron_right</mat-icon>
+              </a>
+            } @else {
+              <button type="button" class="command-row" (click)="copyCommand(entry.command)">
+                <span class="command-text"
+                  ><strong>{{ entry.name }}</strong
+                  ><code>{{ entry.command }}</code></span
+                >
+                <mat-icon>content_copy</mat-icon>
+                <span class="sr-status">Copy command</span>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <details class="requirements" [open]="!platform().packageManagers?.length">
+      <summary>System requirements <mat-icon>expand_more</mat-icon></summary>
+      <div class="requirements-body">
+        <ul>
+          @for (requirement of platform().requirements; track requirement) {
+            <li>{{ requirement }}</li>
+          }
+        </ul>
+        <dl class="storage-notes">
+          @if (downloadSize(); as size) {
+            <dt>Download size</dt>
+            <dd>{{ size }} per package</dd>
+          }
+          <dt>Free space</dt>
+          <dd>
+            Allow extra space for installation or extraction, updates, and local data or caches.
+          </dd>
+        </dl>
+      </div>
+    </details>
+  </aside>
+</div>

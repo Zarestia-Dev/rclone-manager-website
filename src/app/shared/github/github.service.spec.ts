@@ -2,6 +2,10 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { GithubService } from './github.service';
+import { Contributor } from './github.models';
+
+const contributorsUrl = 'https://api.github.com/repositories/123/contributors';
+const contributor = { login: 'first', html_url: 'https://github.com/first', avatar_url: 'https://example.org/first.png', contributions: 2 };
 
 describe('GithubService', () => {
   let service: GithubService;
@@ -15,22 +19,49 @@ describe('GithubService', () => {
 
   it('caches REST responses across subscribers', () => {
     let responses = 0;
-    service.get<{ id: number }>('/repos/org/repo/releases').subscribe(() => responses++);
-    service.get<{ id: number }>('/repos/org/repo/releases').subscribe(() => responses++);
+    service.getReleases(123).subscribe(() => responses++);
+    service.getReleases(123).subscribe(() => responses++);
 
-    http.expectOne('https://api.github.com/repos/org/repo/releases').flush({ id: 1 });
+    http.expectOne('https://api.github.com/repositories/123/releases').flush([]);
 
     expect(responses).toBe(2);
     http.verify();
   });
 
   it('refetches when forceRefresh is set', () => {
-    service.get('/rate_limit').subscribe();
-    http.expectOne('https://api.github.com/rate_limit').flush({});
+    service.getContributors(123).subscribe();
+    http.expectOne(contributorsUrl).flush([]);
 
-    service.get('/rate_limit', true).subscribe();
-    http.expectOne('https://api.github.com/rate_limit').flush({});
+    service.getContributors(123, true).subscribe();
+    http.expectOne(contributorsUrl).flush([]);
 
+    http.verify();
+  });
+
+  it('joins the pages from the Link header and caches the complete list', () => {
+    const second = { ...contributor, login: 'second' };
+    let contributors: Contributor[] = [];
+    service.getContributors(123).subscribe((value) => contributors = value);
+    http.expectOne(contributorsUrl).flush([contributor], {
+      headers: { Link: `<${contributorsUrl}?page=2>; rel="next"` },
+    });
+    expect(contributors).toEqual([]);
+    http.expectOne(`${contributorsUrl}?page=2`).flush([second]);
+    expect(contributors).toEqual([contributor, second]);
+
+    service.getContributors(123).subscribe((value) => expect(value).toEqual([contributor, second]));
+    http.verify();
+  });
+
+  it('keeps a refreshed request cached if the previous request fails', () => {
+    service.getContributors(123).subscribe({ error: () => undefined });
+    const earlier = http.expectOne(contributorsUrl);
+    service.getContributors(123, true).subscribe();
+    const refreshed = http.expectOne(contributorsUrl);
+    earlier.flush('error', { status: 500, statusText: 'Server Error' });
+    refreshed.flush([contributor]);
+
+    service.getContributors(123).subscribe((value) => expect(value).toEqual([contributor]));
     http.verify();
   });
 
@@ -48,11 +79,11 @@ describe('GithubService', () => {
   });
 
   it('builds the issues endpoint with labels', () => {
-    service.getIssues('org/repo', ['bug', 'help wanted']).subscribe();
+    service.getIssues(123, ['bug', 'help wanted']).subscribe();
 
     http
       .expectOne(
-        'https://api.github.com/repos/org/repo/issues?state=open&sort=updated&labels=bug,help wanted',
+        'https://api.github.com/repositories/123/issues?state=open&sort=updated&labels=bug,help%20wanted',
       )
       .flush([]);
 
@@ -60,24 +91,24 @@ describe('GithubService', () => {
   });
 
   it('does not cache failed responses', () => {
-    service.get('/fail').subscribe({ error: () => undefined });
+    service.getContributors(123).subscribe({ error: () => undefined });
     http
-      .expectOne('https://api.github.com/fail')
+      .expectOne(contributorsUrl)
       .flush('error', { status: 500, statusText: 'Server Error' });
 
-    service.get('/fail').subscribe();
-    http.expectOne('https://api.github.com/fail').flush({});
+    service.getContributors(123).subscribe();
+    http.expectOne(contributorsUrl).flush([]);
 
     http.verify();
   });
 
   it('clears the caches', () => {
-    service.get('/rate_limit').subscribe();
-    http.expectOne('https://api.github.com/rate_limit').flush({});
+    service.getContributors(123).subscribe();
+    http.expectOne(contributorsUrl).flush([]);
 
     service.clearMemoryCache();
-    service.get('/rate_limit').subscribe();
-    http.expectOne('https://api.github.com/rate_limit').flush({});
+    service.getContributors(123).subscribe();
+    http.expectOne(contributorsUrl).flush([]);
 
     http.verify();
   });

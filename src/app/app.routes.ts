@@ -7,10 +7,16 @@ export const routes: Routes = [
     title: 'RClone Manager',
   },
   { path: 'architecture', redirectTo: 'docs/architecture', pathMatch: 'full' },
+  { path: 'docs/installation-headless', redirectTo: 'docs/installation-server', pathMatch: 'full' },
+  {
+    path: 'docs/configuration-headless',
+    redirectTo: 'docs/configuration-server',
+    pathMatch: 'full',
+  },
   {
     path: 'docs',
-    loadComponent: () => import('./docs/docs').then((m) => m.Docs),
-    title: 'Docs · RClone Manager',
+    redirectTo: 'docs/home',
+    pathMatch: 'full',
   },
   {
     path: 'docs/:slug',

@@ -14,6 +14,7 @@ Add Zarestia's official tap to your Homebrew installation:
 
 ```bash
 brew tap Zarestia-Dev/zarestia
+brew trust zarestia-dev/zarestia
 ```
 
 ### 2. Install RClone Manager
@@ -38,8 +39,8 @@ If you prefer not to use a package manager, you can download a standalone instal
 
 Visit our **[GitHub Releases](https://github.com/Zarestia-Dev/rclone-manager/releases)** and download the `.dmg` file for your architecture:
 
-- **Apple Silicon:** `RClone.Manager_{version}_aarch64.dmg`
-- **Intel:** `RClone.Manager_{version}_x64.dmg`
+- **Apple Silicon:** `rclone-manager-{version}-macos-arm64.dmg`
+- **Intel:** `rclone-manager-{version}-macos-x64.dmg`
 
 ### 2. Installation steps
 
@@ -68,7 +69,7 @@ To enable advanced features like **Mounting Cloud Storage**, you may need additi
 
 ### **macFUSE**
 
-The "Mount" feature allows you to browse cloud files as if they were local disks. This requires the latest version of macFUSE.
+Mounting remotes as local disks requires macFUSE or FUSE-T. The steps below use macFUSE.
 
 - **Download:** [osxfuse.github.io](https://osxfuse.github.io/)
 - **Configuration:** Go to **System Settings > Privacy & Security** and allow the system extension after installation. A restart may be required.

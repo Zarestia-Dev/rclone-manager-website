@@ -15,5 +15,5 @@ For code changes, describe what changed and how you tested it, and delete the ch
 - [ ] Images are in `public/docs/assets/` and referenced with relative paths.
 - [ ] UI labels match the current app (button and setting names as they appear in RClone Manager).
 - [ ] `npx prettier --check "public/docs/**/*.md"` passes.
-- [ ] Search index rebuilt with `node scripts/build-search-index.js` (it is also rebuilt by `npm run build`).
+- [ ] Search index rebuilt with `npm run docs:index` and verified with `npm run docs:check`.
 - [ ] Checked the page renders with `npm start` at `http://localhost:4200/docs/<page-name>`.

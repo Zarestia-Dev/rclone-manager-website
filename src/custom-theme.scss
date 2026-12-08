@@ -3,6 +3,9 @@
 // ============================================================================
 // This theme bridges GNOME libadwaita CSS variables with Angular Material M3.
 //
+// Palette, surfaces and Material mappings follow rclone-manager/src/custom-theme.scss (b7a8b1b6d).
+// Website layout uses its own header height and responsive spacing aliases.
+//
 // Structure:
 //   1. GNOME Palette - Official GNOME HIG colors (single source of truth)
 //   2. Libadwaita Semantic - Theme-aware UI colors (light/dark)
@@ -102,21 +105,16 @@
 
   // Headerbar Colors
   --headerbar-bg-color: #ffffff;
-  --headerbar-fg-color: var(--window-fg-color);
-  --headerbar-shade-color: rgba(0, 0, 0, 0.12);
 
   // Sidebar Colors
   --sidebar-bg-color: #ebebed;
-  --sidebar-fg-color: var(--window-fg-color);
 
   // Card Colors
   --card-bg-color: #ffffff;
-  --card-fg-color: var(--window-fg-color);
   --card-shade-color: rgba(0, 0, 6, 0.07);
 
   // Popover/Menu Colors
   --popover-bg-color: #ffffff;
-  --popover-fg-color: var(--window-fg-color);
 
   // Accent Colors (Primary action color - Blue)
   --accent-bg-color: var(--gnome-blue-3);
@@ -125,7 +123,6 @@
 
   // Success Colors (Green)
   --success-bg-color: var(--gnome-green-4);
-  --success-fg-color: #ffffff;
   --success-color: var(--gnome-green-5);
 
   // Warning Colors (Yellow)
@@ -147,6 +144,17 @@
   // Dim/Muted
   --dim-color: color-mix(in srgb, var(--window-fg-color) 55%, transparent);
 
+  // Text in a tone colour, as libadwaita derives accent_color, success_color and so on from the
+  // fill: the same hue at OKLab lightness 0.5 at most here (0.85 at least in dark mode), so text
+  // stays readable while fills keep the palette colour. Read through var(--tone-text).
+  --primary-color-text: #007c3d;
+  --accent-color-text: #0461be;
+  --orange-text: #b22e00;
+  --yellow-text: #815f00;
+  --purple-text: #8939a4;
+  --warn-color-text: #c30000;
+  --dim-color-text: var(--dim-color);
+
   // Shadows
   --shadow-color: rgba(0, 0, 0, 0.08);
 
@@ -156,6 +164,10 @@
   --view-bg-color-rgb: 255, 255, 255;
   --sidebar-bg-color-rgb: 235, 235, 237;
   --dim-color-rgb: 147, 144, 144;
+  --accent-color-rgb: 53, 132, 228; // GNOME Blue 4
+  --success-color-rgb: 38, 162, 105; // GNOME Green 5
+  --warning-color-rgb: 229, 165, 10; // GNOME Yellow 5
+  --destructive-color-rgb: 192, 28, 40; // GNOME Red 4
 }
 
 .dark {
@@ -174,21 +186,16 @@
 
   // Headerbar Colors
   --headerbar-bg-color: #2e2e32;
-  --headerbar-fg-color: var(--window-fg-color);
-  --headerbar-shade-color: rgba(0, 0, 0, 0.9);
 
   // Sidebar Colors
   --sidebar-bg-color: #2e2e32;
-  --sidebar-fg-color: var(--window-fg-color);
 
   // Card Colors
-  --card-bg-color: rgba(255, 255, 255, 0.08);
-  --card-fg-color: var(--window-fg-color);
+  --card-bg-color: #282828;
   --card-shade-color: rgba(0, 0, 6, 0.36);
 
   // Popover/Menu Colors
   --popover-bg-color: #36363a;
-  --popover-fg-color: var(--window-fg-color);
 
   // Accent Colors (lighter for dark mode)
   --accent-bg-color: var(--gnome-blue-3);
@@ -197,7 +204,6 @@
 
   // Success Colors
   --success-bg-color: var(--gnome-green-5);
-  --success-fg-color: #ffffff;
   --success-color: var(--gnome-green-1);
 
   // Warning Colors
@@ -218,6 +224,13 @@
 
   // Dim/Muted
   --dim-color: color-mix(in srgb, var(--window-fg-color) 55%, transparent);
+  --primary-color-text: #64eca5;
+  --accent-color-text: #81d0ff;
+  --orange-text: #ffa34a;
+  --yellow-text: #f6d32d;
+  --purple-text: #fba7ff;
+  --warn-color-text: #ff877b;
+  --dim-color-text: var(--dim-color);
 
   // Shadows
   --shadow-color: rgba(0, 0, 0, 0.3);
@@ -228,6 +241,10 @@
   --view-bg-color-rgb: 30, 30, 30;
   --sidebar-bg-color-rgb: 46, 46, 50;
   --dim-color-rgb: 147, 144, 144;
+  --accent-color-rgb: 153, 193, 241; // GNOME Blue 1
+  --success-color-rgb: 143, 240, 164; // GNOME Green 1
+  --warning-color-rgb: 249, 240, 107; // GNOME Yellow 1
+  --destructive-color-rgb: 255, 123, 123; // GNOME Red 1
 }
 
 // ============================================================================
@@ -474,6 +491,12 @@ $dark-theme: (
 // App-specific semantic colors and design system tokens.
 
 :root {
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --primary-fg-color: var(--warning-fg-color);
+  --button-text-color: var(--primary-color-text);
+  --radius-circle: 50%;
+  --surface-color: var(--card-bg-color);
+
   // ===== SEMANTIC COLOR ALIASES =====
   // These map to the GNOME palette for app-specific semantic meaning
 
@@ -493,7 +516,6 @@ $dark-theme: (
   --light-yellow: var(--gnome-yellow-1);
 
   // RGB variants for semantic colors (for rgba() usage)
-  --accent-color-rgb: 53, 132, 228;
   --warn-color-rgb: 224, 27, 36;
   --primary-color-rgb: 46, 194, 126;
   --purple-rgb: 145, 65, 172;
@@ -508,20 +530,20 @@ $dark-theme: (
   // ===== DESIGN SYSTEM TOKENS =====
 
   // Spacing Scale
-  --space-xxs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.25rem;
-  --space-xl: 1.5rem;
-  --space-2xl: 2rem;
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
 
   // Border Radius Scale
-  --radius-xxs: 0.25rem;
-  --radius-xs: 0.5rem;
-  --radius-sm: 0.75rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;
+  --radius-xxs: 4px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
 
   // Component-specific radius aliases
   --border-radius: var(--radius-xs);
@@ -578,17 +600,17 @@ $dark-theme: (
   --text-primary: var(--window-fg-color);
   --text-secondary: var(--dim-color);
   --surface-variant: var(--bg-elevated);
-  --bg-elevated: color-mix(in srgb, var(--window-fg-color) 3%, transparent);
+  --bg-elevated: color-mix(in srgb, var(--window-fg-color) 2%, transparent);
   --bg-hover: var(--hover-bg-color);
   --bg-selected: var(--selected-bg-color);
 
   // Icon Size Scale
-  --icon-size-xs: 14px;
-  --icon-size-sm: 18px;
+  --icon-size-xs: 12px;
+  --icon-size-sm: 16px;
   --icon-size-md: 24px;
   --icon-size-lg: 32px;
   --icon-size-xl: 48px;
-  --icon-container-size: 64px;
+  --icon-container-size: 68px;
 
   // Typography Scale
   --font-size-6xl: 4rem;
@@ -655,33 +677,75 @@ $dark-theme: (
 
   -webkit-font-smoothing: antialiased;
 
-  mat-card-header {
-    padding: var(--panel-header-padding);
+}
 
-    mat-card-title {
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
-      color: var(--window-fg-color);
-      font-weight: 500;
-      font-size: var(--font-size-md);
+// The Server edition uses the app's orange and yellow roles on the same light and dark surfaces.
+:root:has(body.mode-server) {
+  --primary-color: var(--orange);
+  --primary-color-rgb: var(--orange-rgb);
+  --primary-color-text: var(--orange-text);
+  --accent-color: var(--yellow);
+  --accent-color-rgb: var(--yellow-rgb);
+  --accent-color-text: var(--yellow-text);
+  --accent-bg-color: var(--accent-color);
+  --accent-fg-color: var(--warning-fg-color);
+  --server-tint: 15%;
 
-      mat-icon {
-        width: var(--icon-size-md);
-        height: var(--icon-size-md);
-        color: var(--primary-color);
-      }
+  --mat-sys-primary: var(--primary-color);
+  --mat-sys-on-primary: var(--primary-fg-color);
+  --mat-sys-primary-container: color-mix(
+    in srgb,
+    var(--primary-color) var(--server-tint),
+    var(--view-bg-color)
+  );
+  --mat-sys-on-primary-container: var(--primary-color-text);
+  --mat-sys-tertiary: var(--accent-color);
+  --mat-sys-on-tertiary: var(--accent-fg-color);
+  --mat-sys-tertiary-container: color-mix(
+    in srgb,
+    var(--accent-color) var(--server-tint),
+    var(--view-bg-color)
+  );
+  --mat-sys-on-tertiary-container: var(--accent-color-text);
+  --mat-sys-inverse-primary: var(--gnome-orange-1);
 
-      .count {
-        color: var(--dim-color);
-        font-size: var(--font-size-base);
-        font-weight: 400;
-        background: rgba(var(--accent-color-rgb), var(--active-opacity));
-        padding: var(--space-xxs) var(--space-xs);
-        border-radius: var(--badge-radius);
-        box-shadow: 0 0 0 1px rgba(var(--accent-color-rgb), 0.2);
-      }
-    }
+  &.dark {
+    --server-tint: 20%;
+    --mat-sys-inverse-primary: var(--gnome-orange-5);
+  }
+}
+
+// libadwaita's high contrast style raises dim text from 55% to 90% of the foreground. Follow the
+// system's equivalent, "increase contrast" (prefers-contrast: more).
+@media (prefers-contrast: more) {
+  .light,
+  .dark {
+    --dim-color: color-mix(in srgb, var(--window-fg-color) 90%, transparent);
+  }
+}
+
+// ============================================================================
+// TONE SCOPE
+// ============================================================================
+// Keep the fill and text foreground paired when a control selects a tone.
+$app-tones:
+  ('primary' 'primary-color' 'primary-fg-color'),
+  ('accent' 'accent-color' 'accent-fg-color'),
+  ('orange' 'orange' 'warning-fg-color'),
+  ('yellow' 'yellow' 'warning-fg-color'),
+  ('purple' 'purple' 'destructive-fg-color'),
+  ('warn' 'warn-color' 'destructive-fg-color'),
+  ('dim' 'dim-color' 'window-bg-color');
+
+@each $tone, $color, $on in $app-tones {
+  [data-tone='#{$tone}'],
+  button.#{$tone} {
+    --tone: var(--#{$color});
+    --tone-rgb: var(--#{$color}-rgb);
+    --tone-on: var(--#{$on});
+    --tone-text: var(--#{$color}-text);
+    --button-text-color: var(--tone-text);
+    --mat-sys-primary: var(--tone);
   }
 }
 
@@ -693,6 +757,7 @@ body {
   margin: 0;
   font-family: system-ui, Inter, sans-serif;
   overflow: auto;
+  -webkit-tap-highlight-color: transparent;
   // Standard (Firefox - no support for -webkit-scrollbar)
   @supports not selector(::-webkit-scrollbar) {
     scrollbar-width: thin;
@@ -712,44 +777,6 @@ body {
     background: transparent;
   }
 
-  // Server Mode Overrides - Orange/Yellow Theme
-  &.mode-server {
-    --primary-color: var(--gnome-orange-3);
-    --accent-color: var(--gnome-yellow-4);
-    --primary-color-rgb: 255, 120, 0;
-    --accent-color-rgb: 245, 194, 17;
-
-    // Material System Overrides
-    --mat-sys-primary: var(--gnome-orange-3);
-    --mat-sys-tertiary: var(--gnome-yellow-4);
-
-    // Adjust containers
-    --mat-sys-primary-container: color-mix(
-      in srgb,
-      var(--gnome-orange-3) 15%,
-      var(--view-bg-color)
-    );
-    --mat-sys-on-primary-container: var(--gnome-orange-5);
-  }
-
-  @include mat.form-field-overrides(
-    (
-      filled-label-text-color: var(--dim-color),
-      filled-input-text-color: var(--window-fg-color),
-      filled-input-text-placeholder-color: var(--dim-color),
-      filled-focus-label-text-color: var(--accent-color),
-      filled-caret-color: var(--accent-color),
-      filled-hover-label-text-color: var(--window-fg-color),
-    )
-  );
-
-  .mat-mdc-form-field .mat-mdc-text-field-wrapper {
-    border-radius: var(--input-border-radius);
-    .mdc-line-ripple {
-      display: none !important;
-    }
-  }
-
   @include mat.button-overrides(
     (
       filled-container-shape: var(--button-border-radius),
@@ -757,14 +784,9 @@ body {
       tonal-container-shape: var(--button-border-radius),
       text-container-shape: var(--button-border-radius),
       protected-container-shape: var(--button-border-radius),
-    )
-  );
-
-  @include mat.fab-overrides(
-    (
-      container-shape: var(--button-border-radius),
-      small-container-shape: var(--button-border-radius),
-      extended-container-shape: var(--button-border-radius),
+      outlined-label-text-color: var(--button-text-color),
+      text-label-text-color: var(--button-text-color),
+      filled-label-text-color: var(--primary-fg-color),
     )
   );
 
@@ -774,43 +796,15 @@ body {
     )
   );
 
-  @include mat.chips-overrides(
+  @include mat.bottom-sheet-overrides(
     (
-      outline-color: var(--border-color),
-      focus-outline-color: var(--border-color),
+      container-background-color: var(--window-bg-color),
     )
   );
 
-  @include mat.menu-overrides(
+  @include mat.snack-bar-overrides(
     (
-      container-shape: var(--radius-sm),
-      container-color: var(--popover-bg-color),
-      divider-color: var(--border-color),
-      divider-top-spacing: var(--space-xs),
-      divider-bottom-spacing: var(--space-xs),
-      item-label-text-color: var(--window-fg-color),
-    )
-  );
-
-  @include mat.card-overrides(
-    (
-      // Container styling - use libadwaita colors
-      elevated-container-color: var(--view-bg-color),
-      filled-container-color: var(--view-bg-color),
-      outlined-container-color: var(--view-bg-color),
-      // Border radius
-      elevated-container-shape: var(--card-border-radius),
-      filled-container-shape: var(--card-border-radius),
-      outlined-container-shape: var(--card-border-radius),
-      elevated-container-elevation: var(--shadow-gnome)
-    )
-  );
-
-  @include mat.expansion-overrides(
-    (
-      container-shape: var(--card-border-radius),
-      // Use libadwaita-style outline shadow instead of heavy drop shadow
-      container-elevation-shadow: var(--shadow-gnome),
+      container-shape: var(--radius-xs),
     )
   );
 }
@@ -843,6 +837,11 @@ mat-icon {
   overflow: visible !important;
   min-height: unset !important;
   flex-shrink: 0;
+
+  &.mat-ligature-font {
+    // Keep fallback text inside the icon box while the icon font loads.
+    overflow-x: clip !important;
+  }
 
   &.warn {
     color: var(--warn-color) !important;
@@ -884,34 +883,14 @@ button {
     white-space: nowrap;
   }
 
-  &.primary {
-    color: white !important;
-    background: var(--primary-color) !important;
-  }
-
-  &.accent {
-    color: white !important;
-    background: var(--accent-color) !important;
-  }
-
-  &.warn {
-    color: white !important;
-    background: var(--warn-color) !important;
-  }
-
-  &.yellow {
-    color: white !important;
-    background: var(--yellow) !important;
-  }
-
-  &.purple {
-    color: white !important;
-    background: var(--purple) !important;
-  }
-
-  &.orange {
-    color: white !important;
-    background: var(--orange) !important;
+  // Map the website's legacy button classes to the same fill/foreground pairs as data-tone.
+  &:not(:disabled):not([disabled]):not(.mat-mdc-button-disabled) {
+    &:is(.primary, .accent, .warn, .yellow, .purple, .orange),
+    &[data-tone]:is([matButton], [matIconButton], [matMiniFab], [matFab], [data-variant='solid']) {
+      --focus-ring-color: currentColor;
+      color: var(--tone-on) !important;
+      background: var(--tone) !important;
+    }
   }
 
   &:disabled {
@@ -927,58 +906,79 @@ button {
   border-radius: var(--app-border-radius) !important;
 }
 
-.mat-bottom-sheet-container {
-  box-shadow: none !important;
-  border-radius: var(--radius-md) var(--radius-md) 0 0 !important;
-
-  @media (max-width: 960px) {
-    border-radius: var(--app-border-radius) !important;
-  }
+// Every control reached with the keyboard shows the same ring, as libadwaita does: a 2px outline
+// in the accent colour, drawn just inside the control so containers that clip their overflow
+// (lists, sidebars, cards) cannot cut it off. It is :focus-visible only, so a mouse click shows
+// nothing. On a filled control (filled buttons, tone-filled buttons, solid pills) the ring takes
+// the label colour, which is readable on the fill. Text fields keep their own focus style (the
+// field's outline or underline) and menu items keep their highlight.
+:root {
+  --focus-ring-color: var(--accent-color);
+  --focus-ring-width: 2px;
 }
 
-// Form fields
-.mat-mdc-form-field {
-  width: 100%;
+:is(
+    button,
+    a[href],
+    summary,
+    [role='button'],
+    [role='tab'],
+    [role='radio'],
+    [role='checkbox'],
+    [role='switch'],
+    [role='option'],
+    [role='combobox'],
+    [role='slider'],
+    [tabindex]
+  ):not(
+    [tabindex='-1'],
+    input,
+    textarea,
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    .mat-mdc-input-element
+  ):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color) !important;
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
-.mat-mdc-dialog-container .mdc-dialog__surface {
-  border-radius: var(--modal-radius) !important;
-
-  @media (max-width: 450px) {
-    border-radius: var(--modal-radius) var(--modal-radius) var(--app-border-radius)
-      var(--app-border-radius) !important;
-  }
+:is(.mat-mdc-unelevated-button, .mat-mdc-raised-button, .mat-mdc-fab, .mat-mdc-mini-fab):not(
+  :disabled
+) {
+  --focus-ring-color: currentColor;
 }
 
 // ============================================================================
-// RESPONSIVE MODAL → BOTTOM SHEET BEHAVIOR (Libadwaita Style)
+// FORCED COLORS (Windows High Contrast)
 // ============================================================================
-// On narrow viewports (≤450px), modals transform into bottom sheets that slide
-// up from the bottom of the screen, matching GNOME's adaptive dialog behavior.
-@media (max-width: 450px) {
-  .cdk-overlay-pane.mat-mdc-dialog-panel {
-    position: absolute !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    max-width: 100% !important;
-    width: 100% !important;
-    // This is the real behavior of libadwaita but my modals has a dynamic height.
-    // So this not looks good on my side. I gonna use the static height.
-    // height: auto !important;
-    // max-height: 96vh !important;
-    height: 96vh !important;
-    margin: 0 !important;
-  }
+// Forced colors replace every author colour and drop box-shadow, so a selected or current
+// control that differs from the others only by a tint or an inner ring looks like all the
+// others. Here it takes the system selection colours instead, as lists do in the OS. The
+// selection is read from ARIA state, so anything that tells assistive tech it is selected
+// also shows it here. Material's own controls (options, tabs, button toggles) mark their
+// selection in forced colors themselves and are left alone.
+@media (forced-colors: active) {
+  :is(
+    [aria-pressed='true'],
+    [aria-current]:not([aria-current='false']),
+    [role='tab'][aria-selected='true'],
+    [role='option'][aria-selected='true'],
+    [role='radio'][aria-checked='true'],
+    .app-pill[data-selected]
+  ):not(.mat-mdc-option, .mdc-tab, .mat-button-toggle-button) {
+    background-color: Highlight !important;
 
-  mat-dialog-container.mat-mdc-dialog-container,
-  .mat-mdc-dialog-container.mdc-dialog {
-    // Apply our custom slide-up animation
-    animation: slideUpSheet 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+    // Every colour here is a system colour, so nothing needs forcing; without this the browser
+    // draws a Canvas backplate behind the label, which hides HighlightText text.
+    &,
+    & * {
+      forced-color-adjust: none;
+      color: HighlightText !important;
+    }
 
-    // Closing animation - triggered by adding 'closing' class via ModalService.animatedClose()
-    &.closing {
-      animation: slideDownSheet 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards !important;
+    &:focus-visible {
+      --focus-ring-color: HighlightText;
     }
   }
 }
@@ -986,91 +986,6 @@ button {
 // ============================================================================
 // SECTION 6: COMPONENT STYLES
 // ============================================================================
-
-@media (max-width: 540px) {
-  mat-accordion {
-    gap: var(--space-sm);
-  }
-
-  .mat-expansion-panel-header {
-    padding: var(--space-sm);
-    min-height: 56px;
-  }
-
-  mat-panel-title {
-    gap: var(--space-sm);
-
-    mat-icon:first-child {
-      font-size: 20px;
-      width: 20px;
-      height: 20px;
-    }
-  }
-}
-
-mat-accordion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.mat-expansion-panel {
-  background: var(--view-bg-color) !important;
-  border-radius: var(--card-border-radius) !important;
-
-  .mat-expansion-panel-body {
-    padding: var(--space-md);
-  }
-
-  mat-panel-title {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    flex: 1;
-
-    mat-icon:first-child {
-      color: var(--primary-color);
-      opacity: 0.9;
-    }
-  }
-
-  mat-panel-description {
-    flex-grow: 0;
-    flex-basis: auto;
-  }
-
-  .mat-expansion-panel-header {
-    min-height: 72px;
-  }
-
-  .mat-expansion-panel-header-description {
-    justify-content: flex-end;
-    align-items: center;
-    display: flex;
-    gap: 12px;
-    font-size: clamp(12px, 2vw, 14px);
-    font-weight: 500;
-  }
-}
-
-// Dropdown option content styling
-.option-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xxs);
-  padding: var(--space-xs) 0;
-
-  .option-label {
-    color: var(--window-fg-color);
-    font-weight: 500;
-    font-size: var(--font-size-base);
-  }
-
-  .option-description {
-    color: var(--text-muted);
-    font-size: var(--font-size-sm);
-  }
-}
 
 // Custom context menu
 .material-context-menu {
@@ -1124,35 +1039,6 @@ mat-accordion {
       opacity: 0.4;
       background: transparent;
     }
-  }
-}
-
-.empty-state {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-lg) var(--space-md);
-  text-align: center;
-  gap: var(--space-sm);
-  color: var(--dim-color);
-
-  mat-icon {
-    width: 48px;
-    height: 48px;
-    opacity: 0.4;
-  }
-
-  span {
-    font-size: var(--font-size-base);
-    font-weight: 500;
-  }
-
-  p {
-    font-size: var(--font-size-sm);
-    opacity: 0.8;
-    margin-block: var(--space-xxs);
   }
 }
 
@@ -1245,7 +1131,7 @@ mat-accordion {
 
   // Links
   a {
-    color: var(--accent-color);
+    color: var(--accent-color-text);
     text-decoration: none;
     &:hover {
       text-decoration: underline;
@@ -1268,76 +1154,9 @@ mat-accordion {
     padding: 0.2em 0.4em;
     margin: 0;
     font-size: 85%;
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     background-color: rgba(var(--window-fg-color-rgb), 0.1);
-    border-radius: 6px;
-  }
-
-  .code-block-wrapper {
-    position: relative;
-    margin-top: 0;
-    margin-bottom: 16px;
-
-    pre {
-      padding: 16px;
-      overflow: auto;
-      font-size: 85%;
-      line-height: 1.45;
-      background-color: rgba(var(--window-fg-color-rgb), 0.05);
-      border-radius: 6px;
-      margin-top: 0;
-      margin-bottom: 0;
-
-      code {
-        padding: 0;
-        margin: 0;
-        font-size: 100%;
-        word-break: normal;
-        white-space: pre;
-        background: transparent;
-        border: 0;
-        color: var(--window-fg-color);
-      }
-    }
-
-    .code-copy-btn {
-      position: absolute;
-      top: var(--space-xs);
-      right: var(--space-xs);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 2rem;
-      height: 2rem;
-      padding: 0;
-      background: rgba(255, 255, 255, 0.06);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-xs);
-      cursor: pointer;
-      user-select: none;
-      transition:
-        opacity 0.15s,
-        background 0.15s,
-        color 0.15s;
-      color: var(--dim-color);
-
-      span {
-        font-size: 1rem;
-        width: 1rem;
-        height: 1rem;
-      }
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.12);
-        color: var(--window-fg-color);
-      }
-
-      &.copied {
-        color: var(--primary-color);
-        box-shadow: 0 0 0 1px var(--primary-color);
-        background: rgba(var(--primary-color-rgb), 0.12);
-      }
-    }
+    border-radius: var(--radius-xs);
   }
 
   // Blockquotes
@@ -1404,7 +1223,6 @@ mat-accordion {
     max-width: 100%;
     box-sizing: border-box;
     background-color: transparent;
-    margin: 16px 0;
     border-radius: 4px;
     display: block;
     height: auto;
@@ -1466,77 +1284,50 @@ mat-accordion {
 // GLOBAL LAYOUT UTILITIES
 // ============================================================================
 
-.page-container {
-  width: 100%;
-  margin: 0 auto;
-  padding: 2rem;
-  box-sizing: border-box;
+.content-page {
+  --page-secondary: color-mix(in srgb, var(--window-fg-color) 84%, var(--card-bg-color));
 
-  // Ensure content doesn't touch edges on small screens
-  @media (max-width: 768px) {
-    padding: 1rem;
-  }
-}
+  width: min(calc(100% - 2 * clamp(var(--space-md), 4vw, var(--space-2xl))), 75rem);
+  margin-inline: auto;
+  padding-block: clamp(var(--space-xl), 5vw, 3.5rem);
+  color: var(--window-fg-color);
 
-.page-header {
-  text-align: center;
-  margin-bottom: 3rem;
+  > .page-intro {
+    margin-bottom: clamp(var(--space-lg), 3.5vw, var(--space-2xl));
 
-  h1 {
-    font-size: var(--font-size-4xl);
-    font-weight: 700;
-    margin: 0 0 1rem 0;
-    color: var(--window-fg-color);
+    h1 {
+      margin: 0;
+      font-size: clamp(var(--font-size-3xl), 4.6vw, var(--font-size-5xl));
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
 
-    @media (max-width: 768px) {
-      font-size: var(--font-size-3xl);
+    p {
+      margin: var(--space-xs) 0 0;
+      color: var(--page-secondary);
+      line-height: 1.55;
     }
   }
-
-  p {
-    font-size: 1.125rem;
-    color: var(--text-muted);
-    margin: 0 auto;
-    max-width: 600px;
-    line-height: 1.6;
-  }
 }
 
-// Global Section Styles
-.section-title {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.75rem;
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  margin: 0 0 var(--space-md) 0;
-  color: var(--window-fg-color);
-  text-align: left;
-
-  mat-icon {
-    color: var(--primary-color);
-    width: 32px;
-    height: 32px;
-    font-size: 32px;
-  }
-
-  @media (max-width: 768px) {
-    font-size: 1.75rem;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-}
-
-.section-subtitle {
-  font-size: var(--font-size-md);
-  color: var(--text-muted);
-  margin: 0 0 var(--space-lg) 0;
-}
-
-// Global Bottom Sheet override for themed background
 .docs-nav-sheet-panel {
+  width: 100%;
+
   .mat-bottom-sheet-container {
-    padding: 0 !important;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+    background: var(--sidebar-bg-color);
+    border-radius: var(--card-border-radius-large) var(--card-border-radius-large) 0 0;
+    box-shadow: none;
   }
+}
+
+.search-highlight,
+.content-highlight {
+  background: rgba(var(--primary-color-rgb), 0.18);
+  color: var(--primary-color-text);
 }

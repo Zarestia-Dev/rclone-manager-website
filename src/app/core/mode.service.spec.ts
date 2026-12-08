@@ -21,7 +21,6 @@ describe('ModeService', () => {
 
     expect(service.currentMode()).toBe('server');
     expect(service.modeLabel()).toBe('Server');
-    expect(service.modeIcon()).toBe('dns');
     expect(document.body.classList.contains('mode-server')).toBe(true);
     expect(localStorage.getItem('appMode')).toBe('server');
 

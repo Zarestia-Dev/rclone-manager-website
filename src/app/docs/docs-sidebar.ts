@@ -1,3 +1,4 @@
+import { getBasePath } from '../shared/base-path';
 import { DocItem, DocSection } from './docs.models';
 
 export interface SidebarContent {
@@ -77,6 +78,10 @@ export function parseSidebar(content: string): SidebarContent {
   return { sections, quickLinks };
 }
 
+export function docItemHref(item: DocItem): string {
+  return item.url ?? `${getBasePath()}/docs/${itemSlug(item)}`;
+}
+
 export function itemSlug(item: DocItem): string {
   if (item.assetPath) {
     return item.assetPath.split('/').pop()?.replace(/\.md$/i, '') ?? titleToSlug(item.title);
@@ -91,10 +96,7 @@ export function titleToSlug(title: string): string {
     .replace(/[^a-z0-9-]/g, '');
 }
 
-export function findItemBySlug(
-  sections: readonly DocSection[],
-  slug: string,
-): DocItem | null {
+export function findItemBySlug(sections: readonly DocSection[], slug: string): DocItem | null {
   for (const section of sections) {
     for (const item of section.items) {
       if (itemSlug(item) === slug) return item;
@@ -107,10 +109,11 @@ function parseMetadata(metadata?: string): SectionMetadata {
   const parsed: SectionMetadata = {};
   if (!metadata) return parsed;
 
-  for (const pair of metadata.split(',')) {
-    const [key, value] = pair.split('=').map((part) => part.trim());
-    if (key && value) {
-      parsed[key as keyof SectionMetadata] = value.replace(/^["'](.*)["']$/, '$1');
+  for (const [, key, doubleQuoted, singleQuoted, unquoted] of metadata.matchAll(
+    /([a-z]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^,]+))/gi,
+  )) {
+    if (key === 'icon' || key === 'description') {
+      parsed[key] = (doubleQuoted ?? singleQuoted ?? unquoted).trim();
     }
   }
   return parsed;

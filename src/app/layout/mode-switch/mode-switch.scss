@@ -1,0 +1,76 @@
+:host {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+button {
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xxs) var(--space-xs);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  color: var(--window-fg-color);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mode-window {
+  display: grid;
+  overflow: hidden;
+}
+
+.mode-option {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.mode-icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-circle);
+  background: var(--primary-color);
+  color: var(--primary-fg-color);
+  font-size: var(--icon-size-sm);
+}
+
+.swap-icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  color: var(--primary-color-text);
+  font-size: var(--icon-size-sm);
+}
+
+:host(:not(.server)) .server-option,
+:host(.server) .desktop-option {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  button:hover {
+    background: var(--hover-bg-color);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mode-option {
+    transition:
+      opacity 150ms ease-out,
+      transform 190ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  :host(:not(.server)) .server-option {
+    transform: translateY(55%);
+  }
+
+  :host(.server) .desktop-option {
+    transform: translateY(-55%);
+  }
+}

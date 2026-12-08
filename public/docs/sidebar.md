@@ -8,7 +8,7 @@
 
 ## Getting Started {icon=rocket_launch, description="Everything you need to get up and running"}
 
-- [Home](getting-started/home.md) {description="Introduction to RClone Manager", icon=home}
+- [Overview](getting-started/home.md) {description="Introduction to RClone Manager", icon=home}
 - [Getting Started](getting-started/getting-started.md) {description="A quick overview of the main features", icon=rocket}
 - [Gallery](getting-started/gallery.md) {description="A visual showcase of RClone Manager features", icon=photo_library}
 - [Installation](getting-started/installation.md) {description="How to install RClone Manager on your system", icon=get_app}

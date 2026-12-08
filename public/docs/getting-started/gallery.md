@@ -1,36 +1,20 @@
-# [[icon:photo_library.primary]] Wiki Gallery
+# Interface gallery
 
-Explore the features and capabilities of **RClone Manager** through this visual gallery. The application is designed with a premium, GNOME-inspired user interface built using Angular and Tauri to deliver a native, highly responsive experience across desktop, server (web), and mobile environments.
+See the dashboard, file browser and job tools in Desktop and Server. The first screenshots use example remotes in RClone Manager Server.
 
----
+## Dashboard & remote management {#dashboard--remote-management}
 
-## [[icon:palette.primary]] Core Interface & Theme Support
+### Server dashboard
 
-RClone Manager features a state-of-the-art UI with deep integration for system color schemes, automatically switching between light and dark modes.
+Use **Quick Remote Access** to open saved remotes. Expand **Job Information**, **Mounted Remotes** or **Running Serves** to see current activity.
 
-### Dark Mode (System Default)
+![Server dashboard in dark mode showing three example remotes and their available actions](../assets/server-dashboard.webp)
 
-The dark mode interface uses a tailored dark color palette to reduce eye strain, emphasizing clear hierarchy and subtle borders.
+### Desktop dashboard
 
-![Dark Mode UI](../assets/dark-ui.png)
+The desktop app uses the same dashboard layout. Its appearance follows the app's theme setting.
 
-### Light Mode
-
-The light mode interface offers a crisp, clean appearance with bright backgrounds and high-contrast typography.
-
-![Light Mode UI](../assets/desktop-ui.png)
-
----
-
-## [[icon:dashboard.primary]] Dashboard & Remote Management
-
-Manage all your active configurations, cloud remotes, and system status metrics from centralized interfaces.
-
-### General Home
-
-The home screen serves as your control center. It displays active mounts, protocol servers, ongoing transfer jobs, and system metrics in a unified dashboard.
-
-![General Home Dashboard](../assets/general-home.png)
+![Desktop dashboard in light mode showing remote cards for Dropbox, Google Drive and OneDrive](../assets/desktop-ui.png)
 
 ### Remote Overview
 
@@ -66,13 +50,13 @@ Run sync, copy, move, check, mount, or serve operations with a single click. Car
 
 ## [[icon:folder_open.primary]] Nautilus File Manager & File Viewer
 
-Browse and interact with your cloud files exactly as you would on a local disk using the powerful built-in file explorer.
+Open **File Browser** from the application menu to browse local storage and remotes in the same workspace.
 
 ### Nautilus File Explorer
 
 The custom **Nautilus** file explorer allows you to browse, edit, move, copy, rename, delete, and download files directly on your remotes. It supports batch actions and smooth drag-and-drop operations.
 
-![Nautilus File Manager](../assets/nautilus.png)
+![Nautilus showing folders and example files on the Projects remote](../assets/nautilus.png)
 
 ### Integrated File Viewer
 

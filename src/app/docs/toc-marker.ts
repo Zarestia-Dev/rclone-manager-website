@@ -20,11 +20,8 @@ export interface TocMarkerGeometry {
 
 const LEVEL_INDENT = 16;
 const LEVEL_OFFSET = 8;
-const JOG_HEIGHT = 8;
-
-function xOf(level: number): number {
-  return LEVEL_OFFSET + level * LEVEL_INDENT;
-}
+const ROW_INSET = 4;
+const MARKER_EXTENSION = 6;
 
 /**
  * Builds the connector line drawn behind the table of contents, including the
@@ -39,41 +36,35 @@ export function buildTocMarkerPath(links: readonly TocLinkGeometry[]): TocMarker
 
   let pathD = '';
   let cumulative = 0;
+  let previousEnd: { x: number; y: number } | undefined;
   const segments: TocMarkerSegment[] = [];
 
-  for (let index = 0; index < links.length; index++) {
-    const link = links[index];
-    const x = xOf(link.relLevel);
-    let segmentLength: number;
+  for (const link of links) {
+    const x = LEVEL_OFFSET + link.relLevel * LEVEL_INDENT;
+    const inset = Math.min(ROW_INSET, link.offsetHeight / 4);
+    const startY = link.offsetTop + inset;
+    const endY = link.offsetTop + link.offsetHeight - inset;
 
-    if (index === 0) {
-      pathD = `M ${x} ${link.offsetTop} L ${x} ${link.offsetTop + link.offsetHeight}`;
-      segmentLength = link.offsetHeight;
+    if (previousEnd) {
+      cumulative += Math.hypot(x - previousEnd.x, startY - previousEnd.y);
+      pathD += ` L ${x} ${startY}`;
     } else {
-      const previous = links[index - 1];
-      const previousX = xOf(previous.relLevel);
-
-      if (link.relLevel !== previous.relLevel) {
-        const jogLength = Math.hypot(x - previousX, JOG_HEIGHT);
-        pathD += ` L ${previousX} ${link.offsetTop} L ${x} ${link.offsetTop + JOG_HEIGHT} L ${x} ${link.offsetTop + link.offsetHeight}`;
-        segmentLength =
-          link.offsetTop -
-          (previous.offsetTop + previous.offsetHeight) +
-          jogLength +
-          (link.offsetHeight - JOG_HEIGHT);
-      } else {
-        pathD += ` L ${x} ${link.offsetTop + link.offsetHeight}`;
-        segmentLength =
-          link.offsetHeight +
-          (link.offsetTop - (previous.offsetTop + previous.offsetHeight));
-      }
+      pathD = `M ${x} ${startY}`;
     }
 
-    segments.push({ start: cumulative, length: segmentLength });
-    cumulative += segmentLength;
+    pathD += ` L ${x} ${endY}`;
+    segments.push({ start: cumulative, length: endY - startY });
+    cumulative += endY - startY;
+    previousEnd = { x, y: endY };
   }
 
-  return { pathD, segments, totalLength: cumulative };
+  const activeSegments = segments.map(({ start, length }) => {
+    const markerStart = Math.max(0, start - MARKER_EXTENSION);
+    const markerEnd = Math.min(cumulative, start + length + MARKER_EXTENSION);
+    return { start: markerStart, length: markerEnd - markerStart };
+  });
+
+  return { pathD, segments: activeSegments, totalLength: cumulative };
 }
 
 /** Clamps a heading's indentation to the three visual levels of the TOC. */

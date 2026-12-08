@@ -1,31 +1,29 @@
-import { Observable, map, shareReplay } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 import { Service, inject, signal } from '@angular/core';
 import { WikiService } from './wiki.service';
-import { DocItem, DocSection } from './docs.models';
-import { SidebarContent, parseSidebar } from './docs-sidebar';
+import { parseSidebar } from './docs-sidebar';
+import assets from './docs-assets.json';
+
+const navigation = parseSidebar(assets.sidebar);
 
 @Service()
 export class DocsService {
   private readonly wiki = inject(WikiService);
 
-  readonly docSections = signal<DocSection[]>([]);
-  readonly quickLinks = signal<DocItem[]>([]);
-
-  private summary$?: Observable<SidebarContent>;
-
-  loadSummary(): Observable<SidebarContent> {
-    this.summary$ ??= this.wiki.fetchSidebar().pipe(
-      map((content) => parseSidebar(content)),
-      shareReplay(1),
-    );
-    return this.summary$;
-  }
+  readonly docSections = signal(navigation.sections);
+  readonly quickLinks = signal(navigation.quickLinks);
+  private readonly pages = new Map<string, Observable<string>>();
 
   fetchPage(path: string): Observable<string> {
-    return this.wiki.fetchPage(path);
+    let page = this.pages.get(path);
+    if (!page) {
+      page = this.wiki.fetchPage(path).pipe(shareReplay({ bufferSize: 1, refCount: true }));
+      this.pages.set(path, page);
+    }
+    return page;
   }
 
   clearMemoryCache(): void {
-    this.summary$ = undefined;
+    this.pages.clear();
   }
 }

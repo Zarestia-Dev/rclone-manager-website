@@ -2,14 +2,14 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { ModeService } from '../../core/mode.service';
 import { ViewportService } from '../../core/viewport.service';
 import { NAV_LINKS } from '../../shared/navigation';
+import { ModeSwitch } from '../mode-switch/mode-switch';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-navbar',
-  imports: [MatButtonModule, MatIconModule, ThemeToggle, RouterLink, RouterLinkActive],
+  imports: [MatButtonModule, MatIconModule, ModeSwitch, ThemeToggle, RouterLink, RouterLinkActive],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,7 +18,6 @@ import { ThemeToggle } from '../theme-toggle/theme-toggle';
   },
 })
 export class Navbar {
-  protected readonly modeService = inject(ModeService);
   protected readonly viewport = inject(ViewportService);
   protected readonly navLinks = NAV_LINKS;
 
@@ -44,9 +43,5 @@ export class Navbar {
 
   closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false);
-  }
-
-  toggleMode(): void {
-    this.modeService.toggleMode();
   }
 }

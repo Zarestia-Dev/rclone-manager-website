@@ -1,21 +1,11 @@
 # Configuration
 
-Welcome to the RClone Manager configuration guide. This page covers the common configuration options and workflows shared across both Desktop and Server versions of RClone Manager.
+RClone Manager uses an `rclone.conf` for storage connections and application settings for the interface, backends and task profiles. Choose the guide for the edition running your jobs.
 
-## Quick Start
+| Edition | Configuration |
+| --- | --- |
+| Desktop | [Desktop settings, data directories and startup](../platform/configuration-desktop.md) |
+| Server | [Server authentication, TLS, paths and container options](../platform/configuration-server.md) |
+| Android beta | [Android permissions and engine behavior](../platform/configuration-android.md) |
 
-Choose your version:
-
-- **[Desktop Configuration](../platform/configuration-desktop.md)** - For Linux, Windows, and macOS desktop systems
-- **[Server Configuration](../platform/configuration-server.md)** - For NAS, VPS, and server environments (web-based access)
-
-> **Note**: Both versions share ~99% feature parity. The main difference is that the Server runs as a web server accessible via browser, while Desktop runs as a native application.
-
-## Related Documentation
-
-- [Rclone Official Documentation](https://rclone.org/docs/)
-- [Rclone Community Forum](https://forum.rclone.org/)
-
----
-
-**Need more help?** Join the discussion on [GitHub](https://github.com/Zarestia-Dev/rclone-manager/discussions) or report issues on the [issue tracker](https://github.com/Zarestia-Dev/rclone-manager/issues).
+Use [Getting started](getting-started.md#first-launch) to choose an existing Rclone configuration, or [Remote management](../user-guide/remote-management.md) to set up a storage provider.

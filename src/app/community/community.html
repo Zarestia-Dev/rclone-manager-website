@@ -1,77 +1,113 @@
-<div class="page-container">
-    <div class="page-header animate-fade-in-up">
-        <h1>Community & Support</h1>
-        <p>Join our growing community and help us build the best RClone manager.</p>
+<div class="content-page">
+  <header class="page-intro">
+    <div>
+      <h1>Community &amp; support</h1>
+      <p>Find help, contribute to RClone Manager, and meet the people who build it.</p>
+    </div>
+    <a mat-stroked-button [href]="project" target="_blank" rel="noopener noreferrer">
+      <mat-icon>code</mat-icon>
+      Source code
+    </a>
+  </header>
+
+  <div class="community-layout">
+    <div class="resource-panels">
+      @for (section of sections; track section.title; let index = $index) {
+        <section class="panel resources" [attr.aria-labelledby]="'community-section-' + index">
+          <header class="panel-header">
+            <h2 [id]="'community-section-' + index">{{ section.title }}</h2>
+          </header>
+          <ul class="resource-list" role="list">
+            @for (link of section.links; track link.title) {
+              <li>
+                <ng-template #resourceContent>
+                  <span class="resource-icon"
+                    ><mat-icon>{{ link.icon }}</mat-icon></span
+                  >
+                  <span class="resource-description">
+                    <strong>{{ link.title }}</strong>
+                    <small>{{ link.description }}</small>
+                  </span>
+                </ng-template>
+                @if ('route' in link) {
+                  <a [routerLink]="link.route" [attr.data-tone]="link.tone" class="resource-link">
+                    <ng-container [ngTemplateOutlet]="resourceContent" />
+                    <mat-icon class="resource-arrow">chevron_right</mat-icon>
+                  </a>
+                } @else {
+                  <a
+                    [href]="link.href"
+                    [attr.data-tone]="link.tone"
+                    class="resource-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ng-container [ngTemplateOutlet]="resourceContent" />
+                    <mat-icon class="resource-arrow">arrow_outward</mat-icon>
+                  </a>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
     </div>
 
-    <section class="contributors-section">
-        <div class="section-header">
-            <mat-icon ripple>groups</mat-icon>
-            <h2>Contributors</h2>
-            @if (contributorsCount() > 0) {
-            <span class="badge">{{ contributorsCount() }} People</span>
-            }
-        </div>
+    <section class="panel" aria-labelledby="contributors-heading">
+      <header class="panel-header directory-header">
+        <h2 id="contributors-heading">Contributors</h2>
+        <a [href]="contributorHistory" target="_blank" rel="noopener noreferrer"
+          >View all on GitHub</a
+        >
+      </header>
 
-        <div class="contributors-grid" [class.loading]="isLoading()">
-            @if (isLoading()) {
-            <div class="loading-state">
-                <mat-spinner diameter="40"></mat-spinner>
+      @if (directory.loading()) {
+        <p class="sr-status" role="status">Loading contributors…</p>
+        <div class="contributors-grid placeholders" aria-hidden="true">
+          @for (placeholder of placeholders; track placeholder) {
+            <div class="contributor-card skeleton">
+              <span class="skeleton-avatar"></span>
+              <span class="skeleton-lines"><span></span><span></span></span>
             </div>
-            } @else if (contributors().length > 0) {
-            @for (user of contributors(); track user.login) {
-            <a [href]="user.html_url" target="_blank" rel="noopener noreferrer" class="contributor-card">
-                <img [src]="user.avatar_url" [alt]="user.login" />
-                <span class="name">{{ user.login }}</span>
-                <span class="count">{{ user.contributions }} commits</span>
-            </a>
-            }
-            } @else {
-            <p class="empty-state">No contributors found.</p>
-            }
+          }
         </div>
+      } @else if (directory.failed()) {
+        <div class="directory-state">
+          <p role="status">The contributor list is temporarily unavailable.</p>
+          <button mat-stroked-button type="button" (click)="directory.retry()">
+            <mat-icon>refresh</mat-icon>
+            Try again
+          </button>
+        </div>
+      } @else if (directory.contributors().length) {
+        <ul
+          class="contributors-grid"
+          [class.reveal-contributors]="revealContributors()"
+          role="list"
+        >
+          @for (user of directory.contributors(); track user.login) {
+            <li>
+              <a
+                class="contributor-card"
+                [href]="user.html_url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img [src]="user.avatar_url" width="40" height="40" alt="" loading="lazy" />
+                <span class="contributor-info">
+                  <strong>{{ user.login }}</strong>
+                  <small
+                    >{{ user.contributions }}
+                    {{ user.contributions === 1 ? 'contribution' : 'contributions' }}</small
+                  >
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="directory-state" role="status">No contributors found.</p>
+      }
     </section>
-
-    <section class="translation-section">
-        <div class="section-header">
-            <mat-icon ripple>translate</mat-icon>
-            <h2>Help to Translate</h2>
-        </div>
-
-        <div class="card-grid">
-            @for (option of translationOptions; track option.name) {
-            <div class="info-card">
-                <div class="icon-box">
-                    <mat-icon>{{ option.icon }}</mat-icon>
-                </div>
-                <h3>{{ option.name }}</h3>
-                <p>{{ option.description }}</p>
-                <a [href]="option.url" target="_blank" rel="noopener noreferrer" mat-flat-button>
-                    Help Translate
-                </a>
-            </div>
-            }
-        </div>
-    </section>
-
-    <section class="involved-section">
-        <div class="section-header">
-            <mat-icon ripple>code</mat-icon>
-            <h2>Get Involved</h2>
-        </div>
-        <div class="involved-content">
-            <p>RClone Manager is an open-source project. We welcome contributions of all types: code, documentation, bug
-                reports, and feature requests.</p>
-            <div class="button-container">
-                <a href="https://github.com/Zarestia-Dev/rclone-manager" target="_blank" rel="noopener noreferrer" mat-stroked-button>
-                    <mat-icon>code</mat-icon>
-                    Source Code
-                </a>
-                <a href="https://github.com/Zarestia-Dev/rclone-manager/issues" target="_blank" rel="noopener noreferrer" mat-stroked-button>
-                    <mat-icon>bug_report</mat-icon>
-                    Report Issue
-                </a>
-            </div>
-        </div>
-    </section>
+  </div>
 </div>

@@ -1,48 +1,60 @@
-<section class="hero" [class.server-mode]="modeService.currentMode() === 'server'">
-  <div class="hero-background-wrapper">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-    <div class="glass-overlay"></div>
+<section class="hero" [class.server-mode]="mode() === 'server'">
+  <div class="hero-backdrop" aria-hidden="true">
+    <span class="hero-orb orb-one"></span>
+    <span class="hero-orb orb-two"></span>
+    <span class="hero-orb orb-three"></span>
   </div>
-  <div class="hero-container">
-    <div class="hero-content animate-fade-in-up">
-      <app-animated-logo class="animate-float" [trigger]="homeNavTrigger()"></app-animated-logo>
 
-      <div class="mode-text-container">
-        @for (mode of modes; track mode) {
-        <div class="mode-content" [class.active]="modeService.currentMode() === mode">
-          <h1 class="hero-title animate-fade-in-up animate-delay-1" [class.server]="mode === 'server'">
-            {{ heroContent[mode].title }}
-          </h1>
-          <p class="hero-subtitle animate-fade-in-up animate-delay-2">
-            {{ heroContent[mode].subtitle }}
-            <br>
-            <span class="tech-stack">{{ heroContent[mode].techStack }}</span>
-          </p>
+  <div class="hero-content">
+    <app-animated-logo />
+    @if (isMobile()) {
+      <app-mode-switch />
+    }
+
+    <div class="hero-copy">
+      @for (edition of modes; track edition) {
+        @let content = editions[edition];
+        @let active = mode() === edition;
+        <div class="mode-copy" [class.active]="active" [attr.inert]="active ? null : ''">
+          <h1>{{ content.title }}</h1>
+          <p>{{ content.description }}</p>
+
+          <div class="hero-actions">
+            <a class="download-action" routerLink="/downloads">
+              <mat-icon aria-hidden="true">download</mat-icon>
+              {{ content.downloadLabel }}
+            </a>
+            <a class="guide-action" [routerLink]="['/docs', content.guideSlug]">
+              {{ content.guideLabel }}
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </div>
         </div>
-        }
-      </div>
+      }
+    </div>
 
-      <div class="hero-actions animate-fade-in-up animate-delay-3">
-        @for (action of heroContent.actions; track action.label) {
-        <a
-          mat-raised-button
-          [class]="action.type"
-          [color]="action.type === 'primary' ? 'primary' : null"
-          [routerLink]="'/' + action.path"
-        >
-          <mat-icon>{{ action.icon }}</mat-icon>
-          {{ action.label }}
-        </a>
-        }
-      </div>
-      <div class="hero-scroll-indicator animate-fade-in-up animate-delay-4">
-        <button mat-icon-button (click)="scrollToFeatures()" class="scroll-btn">
-          <mat-icon>keyboard_arrow_down</mat-icon>
-        </button>
-        <p class="scroll-text">{{ heroContent.scrollText }}</p>
-      </div>
+    <div class="product-preview">
+      @for (edition of modes; track edition) {
+        @let preview = previews[edition];
+        @let active = mode() === edition;
+        <figure class="preview-panel" [class.active]="active" [attr.inert]="active ? null : ''">
+          <img
+            [src]="preview.src"
+            [alt]="preview.alt"
+            [loading]="active ? 'eager' : 'lazy'"
+            width="1200"
+            height="750"
+            decoding="async"
+          />
+          <figcaption>
+            <span>{{ preview.label }}</span>
+            <a [routerLink]="['/docs', 'gallery']" [fragment]="preview.fragment">
+              <span>More screenshots</span>
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </figcaption>
+        </figure>
+      }
     </div>
   </div>
 </section>

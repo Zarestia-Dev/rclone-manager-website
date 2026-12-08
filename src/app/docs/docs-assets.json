@@ -1,0 +1,113 @@
+{
+  "sidebar": "# Documentation Summary\n\n## Quick Links\n\n- [Latest Releases](https://github.com/Zarestia-Dev/rclone-manager/releases) {icon=download, type=primary}\n- [rclone.org](https://rclone.org/) {icon=cloud}\n- [Discussions](https://github.com/Zarestia-Dev/rclone-manager/discussions) {icon=forum}\n\n## Getting Started {icon=rocket_launch, description=\"Everything you need to get up and running\"}\n\n- [Overview](getting-started/home.md) {description=\"Introduction to RClone Manager\", icon=home}\n- [Getting Started](getting-started/getting-started.md) {description=\"A quick overview of the main features\", icon=rocket}\n- [Gallery](getting-started/gallery.md) {description=\"A visual showcase of RClone Manager features\", icon=photo_library}\n- [Installation](getting-started/installation.md) {description=\"How to install RClone Manager on your system\", icon=get_app}\n- [Updates & Upgrades](getting-started/updates.md) {description=\"How application and rclone updates work\", icon=update}\n- [Configuration](getting-started/configuration.md) {description=\"Initial setup and linking your rclone remotes\", icon=settings}\n- [CLI Reference](getting-started/cli.md) {description=\"Command-line arguments and environment variables\", icon=terminal}\n- [Building from Source](getting-started/building.md) {description=\"Instructions for developers and packagers\", icon=build}\n- [Installation - Server](getting-started/installation-server.md) {description=\"How to install RClone Manager on a server\", icon=dns}\n\n## User Guide {icon=menu_book, description=\"Learn how to use RClone Manager effectively\"}\n\n- [Remote Management](user-guide/remote-management.md) {description=\"Learn how to manage remotes, run sync/copy jobs, and more\", icon=folder_shared}\n- [Sync & Transfer Jobs](user-guide/sync-and-transfer.md) {description=\"Create sync, copy, move and bisync profiles and run them\", icon=sync}\n- [Scheduler & Automations](user-guide/scheduler.md) {description=\"Run profiles on startup, on a cron schedule or when files change\", icon=schedule}\n- [Visual Workflows](user-guide/workflows.md) {description=\"Node-based visual automation and pipeline editor\", icon=account_tree}\n- [Quick Runs](user-guide/quick-runs.md) {description=\"One-click task runners and fast action command presets\", icon=bolt}\n- [Keyboard Shortcuts](user-guide/keyboard-shortcuts.md) {description=\"Master application navigation and file operations with keyboard shortcuts\", icon=keyboard}\n- [Power Management & Safety](user-guide/power-management.md) {description=\"OS sleep prevention, power controls, and emergency stops\", icon=power_settings_new}\n- [Template Management](user-guide/template-management.md) {description=\"Manage custom configuration templates and apply pre-optimized performance presets\", icon=tune}\n- [Dynamic Paths & Macros](user-guide/dynamic-paths.md) {description=\"Use macros to create time-stamped and system-aware paths\", icon=schedule}\n- [Mounting Drives](user-guide/mounting.md) {description=\"Mount cloud storage as local disks\", icon=data_usage}\n- [Filters & File Monitoring](user-guide/filters-and-monitoring.md) {description=\"Configure filter profiles and set up real-time directory watching\", icon=filter_alt}\n- [Alerts & Notifications](user-guide/alerts-and-notifications.md) {description=\"Configure rule-based alerts and notification channels (Telegram, WhatsApp, Webhooks, MQTT, Email)\", icon=notifications}\n- [Integrations](user-guide/integrations.md) {description=\"How to integrate with other tools and services\", icon=extension}\n- [FAQ](user-guide/faq.md) {description=\"Frequently asked questions\", icon=quiz}\n- [Packaging](user-guide/packaging.md) {description=\"Packaging and distribution details\", icon=inventory_2}\n\n## Platform Specific {icon=computer, description=\"Platform-specific installation and troubleshooting\"}\n\n- [Windows Installation](platform/installation-windows.md) {icon=window}\n- [macOS Installation](platform/installation-macos.md) {icon=apple}\n- [Linux Installation](platform/installation-linux.md) {icon=terminal}\n- [Configuration Desktop](platform/configuration-desktop.md) {icon=desktop_windows}\n- [Configuration - Server](platform/configuration-server.md) {icon=storage}\n- [Android Support (Beta)](platform/configuration-android.md) {icon=android}\n\n## Support {icon=help, description=\"Get help when you need it\"}\n\n- [Troubleshooting](support/troubleshooting.md) {description=\"Fix common problems across platforms\", icon=bug_report}\n- [Troubleshooting Linux](support/troubleshooting-linux.md) {icon=terminal}\n- [Troubleshooting macOS](support/troubleshooting-macos.md) {icon=apple}\n- [Troubleshooting Windows](support/troubleshooting-windows.md) {icon=window}\n- [External Links](support/external-links.md) {icon=link}\n\n## Development {icon=code, description=\"Resources for contributors and developers\"}\n\n- [Architecture & Internals](development/architecture.md) {description=\"How the frontend, Rust workspace, backends, vault, updater and Android fit together\", icon=account_tree}\n- [Contributing](https://github.com/Zarestia-Dev/rclone-manager/blob/master/CONTRIBUTING.md) {description=\"How to get involved with development\", icon=groups}\n- [License](development/license.md) {description=\"Open-source licensing details\", icon=description}\n- [GitHub Repository](https://github.com/Zarestia-Dev/rclone-manager) {icon=star}\n",
+  "images": {
+    "assets/alert-actions.png": [
+      1920,
+      956
+    ],
+    "assets/alert-history.png": [
+      1920,
+      956
+    ],
+    "assets/alert-rules.png": [
+      1920,
+      956
+    ],
+    "assets/conflict-resolver.png": [
+      1920,
+      956
+    ],
+    "assets/desktop-ui.png": [
+      3840,
+      2160
+    ],
+    "assets/export-modal.png": [
+      1364,
+      1080
+    ],
+    "assets/file-viewer.png": [
+      1920,
+      956
+    ],
+    "assets/general-remote.png": [
+      1920,
+      1080
+    ],
+    "assets/integrations/add-to-file-manager-menu.png": [
+      2016,
+      1053
+    ],
+    "assets/integrations/remove-from-file-manager-menu.png": [
+      2016,
+      1053
+    ],
+    "assets/job-watcher.png": [
+      1920,
+      956
+    ],
+    "assets/keyboard-shortcuts.png": [
+      3840,
+      2160
+    ],
+    "assets/mount-control.png": [
+      1920,
+      1080
+    ],
+    "assets/nautilus.png": [
+      1200,
+      750
+    ],
+    "assets/power-management.png": [
+      1364,
+      956
+    ],
+    "assets/quick-runs.png": [
+      1364,
+      1080
+    ],
+    "assets/rc-control.png": [
+      1920,
+      956
+    ],
+    "assets/serve-control.png": [
+      1920,
+      1080
+    ],
+    "assets/server-dashboard.webp": [
+      1200,
+      750
+    ],
+    "assets/troubleshooting/flatseal-socket.png": [
+      2024,
+      1149
+    ],
+    "assets/troubleshooting/flatseal-talk.png": [
+      638,
+      428
+    ],
+    "assets/vault-locked.png": [
+      1920,
+      956
+    ],
+    "assets/vault-modal.png": [
+      1920,
+      956
+    ],
+    "assets/workflow-canvas.png": [
+      1920,
+      956
+    ],
+    "user-guide/assets/images/alert-action-editor.png": [
+      554,
+      829
+    ],
+    "user-guide/assets/images/alert-rule-editor.png": [
+      554,
+      829
+    ],
+    "user-guide/assets/images/alerts-dashboard.png": [
+      1194,
+      877
+    ]
+  }
+}

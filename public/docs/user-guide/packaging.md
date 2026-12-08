@@ -12,7 +12,7 @@ Commands run from the application repository root. Outputs are under
 > - To build a **macOS** (`.dmg`) installer, you must be on macOS.
 > - To build **Linux** packages (`.deb`, `.rpm`), you must be on Linux.
 >
-> _For automated cross-platform builds, see the [CI/CD section](#-cicd-automation)._
+> _For automated cross-platform builds, see the [CI/CD section](#cicd-automation)._
 
 ---
 
@@ -139,9 +139,11 @@ We utilize **GitHub Actions** to automate packaging for all platforms.
 
 ### 1. Desktop Releases
 
-- **Workflow:** `.github/workflows/release.yml`
-- **Trigger:** Manual (`workflow_dispatch`).
-- **Actions:** Builds Windows, macOS, and Linux assets simultaneously and uploads them to the release page.
+- **Workflows:** `.github/workflows/release-desktop.yml`, `release-portable.yml` and
+  `release-android.yml`, triggered manually.
+- **Actions:** Builds Windows, macOS, Linux and Android assets and uploads them to
+  the `v<version>` release, named `rclone-manager[-portable]-<version>-<os>-<arch>`
+  with the file type's ending (for example `rclone-manager-0.3.8-windows-x64-setup.exe`).
 
 The action sets `TAURI_APP_PATH` to the native project and `TAURI_FRONTEND_PATH`
 to the repository root. These explicit paths replace Tauri's old `src-tauri`
@@ -155,14 +157,12 @@ directory convention.
   release stays published, since it moves the RClone Manager Headless app's
   installations to the server.
 - **Targets:** Linux, Windows, and macOS on x86_64 and aarch64.
-- **Assets:** `server-<os>-<arch>-<version>.zip` for every target. Each ZIP contains
-  the executable, `LICENSE`, a short `README.txt` and, on Linux, the systemd unit
-  template. Linux and Windows also get the same executable as
-  `RClone.Manager.Server_<version>_<amd64|arm64>.deb`,
-  `RClone.Manager.Server-<version>-1.<x86_64|aarch64>.rpm` (both built with nfpm),
-  `RClone.Manager.Server_<version>_<x64|arm64>-setup.exe` (NSIS) and
-  `RClone.Manager.Server_<version>_<x64|arm64>_en-US.msi` (nfpm), made from
-  `backend/server/package/`.
+- **Assets:** `rclone-manager-server-<version>-<os>-<x64|arm64>.zip` for every
+  target. Each ZIP contains the executable, `LICENSE`, a short `README.txt` and, on
+  Linux, the systemd unit template. Linux and Windows also get the same executable
+  as `rclone-manager-server-<version>-linux-<arch>.deb`, `.rpm` and `.pkg.tar.zst`
+  (built with nfpm), `rclone-manager-server-<version>-windows-<arch>-setup.exe`
+  (NSIS) and `.msi` (nfpm), made from `backend/server/package/`.
 - **Updates:** The signed `updater.json` catalog is published beside the assets.
   The `latest.json` of the `headless-v0.3.7` release moves installs of the RClone
   Manager Headless app to the server package of their format.

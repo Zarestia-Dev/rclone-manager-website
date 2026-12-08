@@ -1,7 +1,4 @@
-@use "app/shared/styles/mixins" as *;
-
 :host {
-  display: block;
   min-height: calc(100vh - 64px - 192px);
   display: flex;
   align-items: center;

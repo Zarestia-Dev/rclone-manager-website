@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 
-type HighlightJs = typeof import('highlight.js')['default'];
+type HighlightJs = (typeof import('highlight.js/lib/core'))['default'];
 
 /**
  * Lazy-loaded syntax highlighting for docs code blocks. Only the languages
@@ -12,20 +12,25 @@ export class HighlightService {
   private hljsPromise: Promise<HighlightJs> | null = null;
 
   async highlightAll(blocks: readonly HTMLElement[]): Promise<void> {
-    if (blocks.length === 0) return;
-
-    const hljs = await this.load();
-    for (const block of blocks) {
-      if (block.dataset['highlighted'] === 'yes') continue;
-
+    const tagged = blocks.flatMap((block) => {
       const language = this.detectLanguage(block);
+      return language && language !== 'mermaid' && !block.querySelector('mark')
+        ? [{ block, language }]
+        : [];
+    });
+    if (tagged.length === 0) return;
+
+    const hljs = await this.load().catch(() => {
+      this.hljsPromise = null;
+      return null;
+    });
+    if (!hljs) return;
+
+    for (const { block, language } of tagged) {
+      if (!block.isConnected || !hljs.getLanguage(language)) continue;
       try {
-        const result =
-          language && hljs.getLanguage(language)
-            ? hljs.highlight(block.textContent ?? '', { language })
-            : hljs.highlightAuto(block.textContent ?? '');
+        const result = hljs.highlight(block.textContent ?? '', { language });
         block.innerHTML = result.value;
-        block.dataset['highlighted'] = 'yes';
       } catch {
         // Leave the block as plain text when highlighting fails.
       }
@@ -47,7 +52,7 @@ export class HighlightService {
   }
 
   private async loadHighlightJs(): Promise<HighlightJs> {
-    const hljs = (await import('highlight.js')).default;
+    const hljs = (await import('highlight.js/lib/core')).default;
     const [bash, ini, json, powershell, plaintext, yaml] = await Promise.all([
       import('highlight.js/lib/languages/bash'),
       import('highlight.js/lib/languages/ini'),

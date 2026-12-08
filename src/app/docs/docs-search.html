@@ -1,0 +1,51 @@
+<div class="search-box">
+  <mat-icon aria-hidden="true">search</mat-icon>
+  <input
+    #searchInput
+    type="search"
+    placeholder="Search docs"
+    aria-label="Search documentation"
+    [value]="search.searchQuery()"
+    (input)="search.searchQuery.set(searchInput.value)"
+    (focus)="onFocus()"
+    (keydown)="onKeydown($event, searchInput)"
+  />
+  @if (search.isIndexing()) {
+    <mat-spinner diameter="14" aria-label="Loading search index" />
+  }
+</div>
+
+@if (search.hasQuery() && (inline() || focused())) {
+  <div class="search-results">
+    <p class="results-count" role="status">{{ search.searchHits().length }} results</p>
+    <div class="results-list">
+      @for (hit of search.searchHits(); track hit.item.assetPath) {
+        <a
+          #resultLink
+          class="search-hit"
+          [href]="itemHref(hit.item)"
+          (click)="select(hit.item, $event)"
+          (keydown)="onKeydown($event, searchInput)"
+        >
+          <span class="hit-section">{{ hit.sectionTitle }}</span>
+          <span class="hit-title">{{ hit.item.title }}</span>
+          @if (hit.snippet.length) {
+            <span class="hit-snippet">
+              @for (part of hit.snippet; track $index) {
+                @if (part.match) {
+                  <mark class="search-highlight">{{ part.text }}</mark>
+                } @else {
+                  {{ part.text }}
+                }
+              }
+            </span>
+          }
+        </a>
+      } @empty {
+        <p class="no-results">
+          {{ search.isIndexing() ? 'Searching documentation…' : 'No matching pages' }}
+        </p>
+      }
+    </div>
+  </div>
+}

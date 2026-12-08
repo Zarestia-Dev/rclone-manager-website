@@ -31,7 +31,7 @@ describe('server and portable ZIP downloads', () => {
           name,
           displayName: `Server (${architecture}, .zip)`,
           architecture,
-          size: '1.0 MB',
+          sizeBytes: 1048576,
           url: `https://example.com/${name}`,
           type: 'Server Archive',
           platformIndex,
@@ -198,7 +198,7 @@ describe('Android APK downloads', () => {
           name,
           displayName: `Android APK (${architecture})`,
           architecture,
-          size: '1.0 MB',
+          sizeBytes: 1048576,
           url: `https://example.com/${name}`,
           type: 'Android APK',
           platformIndex: 3,
@@ -219,7 +219,7 @@ describe('Android APK downloads', () => {
         name,
         displayName: `Android APK (${architecture})`,
         architecture,
-        size: '1.0 MB',
+        sizeBytes: 1048576,
         url: `https://example.com/${name}`,
         type: 'Android APK',
         platformIndex: 3,
@@ -273,7 +273,6 @@ describe('Android APK downloads', () => {
   }
 });
 
-
 function releaseWith(assets: string[]): GitHubRelease {
   return {
     tag_name: 'v1.0.0',
@@ -314,7 +313,10 @@ describe('buildDownloadPlatforms', () => {
 
   it('falls back to an older release for Android APKs', () => {
     const platforms = buildDownloadPlatforms(
-      [releaseWith(['rclone-manager_1.0.0_x64-setup.exe']), releaseWith(['android-aarch64-1.0.0.apk'])],
+      [
+        releaseWith(['rclone-manager_1.0.0_x64-setup.exe']),
+        releaseWith(['android-aarch64-1.0.0.apk']),
+      ],
       'desktop',
     );
 
@@ -336,7 +338,10 @@ describe('buildDownloadPlatforms', () => {
   });
 
   it('keeps package managers and drops empty platforms in server mode', () => {
-    const platforms = buildDownloadPlatforms([releaseWith(['server-linux-x86_64-1.0.0.zip'])], 'server');
+    const platforms = buildDownloadPlatforms(
+      [releaseWith(['server-linux-x86_64-1.0.0.zip'])],
+      'server',
+    );
 
     expect(platforms.map((platform) => platform.name)).toEqual([
       'Windows (Server)',
@@ -357,7 +362,7 @@ describe('buildDownloadPlatforms', () => {
     const download = (name: string, type: string, architecture = 'x64'): DownloadOption => ({
       name,
       architecture,
-      size: '1 MB',
+      sizeBytes: 1048576,
       url: `https://example.com/${name}`,
       type,
     });

@@ -31,7 +31,9 @@ All documentation is located in the `public/docs/` directory as Markdown files.
 - Update `public/docs/sidebar.md` to include your new page in the navigation.
 - The page's URL is its file name: `user-guide/mounting.md` is served at `/docs/mounting`.
 - Format with Prettier before opening a pull request: `npx prettier --write "public/docs/**/*.md"`.
-- Rebuild the search index with `node scripts/build-search-index.js`.
+- Run `npm run docs:index` after editing a guide, the sidebar, or a screenshot. Include changes to `public/docs/search-index.json` and `src/app/docs/docs-assets.json` in the same PR.
+- Markdown images in `public/docs` get dimensions automatically. Include `width` and `height` when embedding an externally hosted screenshot with HTML.
+- Run `npm run docs:check` to verify page slugs, Markdown links, heading targets, local images and generated files.
 - The pull request template has a short checklist for documentation changes.
 
 ### 🖼️ Adding Images

@@ -1,44 +1,32 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
+import { RouterLink } from '@angular/router';
 import { ModeService } from '../core/mode.service';
+import { ViewportService } from '../core/viewport.service';
+import { ModeSwitch } from '../layout/mode-switch/mode-switch';
 import { GithubService } from '../shared/github/github.service';
-import { RCLONE_MANAGER_REPO } from '../shared/github/repos';
-import { GitHubRelease } from '../shared/github/github.models';
-import { ChangelogService } from './changelog.service';
-import { buildDownloadPlatforms, createDownloadOption } from './download-options';
+import { RCLONE_MANAGER_REPO, RCLONE_MANAGER_REPO_ID } from '../shared/github/repos';
+import { DownloadPackages } from './download-packages';
+import { DownloadReleaseNotes } from './download-release-notes';
+import { buildDownloadPlatforms } from './download-options';
+import { DESKTOP_PLATFORMS_CONFIG, SERVER_PLATFORMS_CONFIG } from './downloads.data';
 import { isServerRelease } from './server-release';
-import {
-  DOWNLOADS_MESSAGES,
-  FALLBACK_CHANGELOG,
-  FALLBACK_PLATFORMS,
-  FALLBACK_RELEASE,
-  FALLBACK_RELEASE_BODY_HTML,
-  SERVER_PLATFORMS_CONFIG,
-  SNACKBAR_DURATION_MS,
-  SYSTEM_REQUIREMENTS,
-} from './downloads.data';
+
+const REPO_URL = `https://github.com/${RCLONE_MANAGER_REPO}`;
 
 @Component({
   selector: 'app-downloads',
   imports: [
-    MatExpansionModule,
-    MatIconModule,
-    MatButtonModule,
-    MatCardModule,
-    MatDividerModule,
-    MatProgressSpinnerModule,
-    MatSnackBarModule,
     DatePipe,
+    MatButtonModule,
+    MatIconModule,
+    ModeSwitch,
+    RouterLink,
+    DownloadPackages,
+    DownloadReleaseNotes,
   ],
   templateUrl: './downloads.html',
   styleUrl: './downloads.scss',
@@ -46,96 +34,50 @@ import {
 })
 export class Downloads {
   private readonly github = inject(GithubService);
-  private readonly modeService = inject(ModeService);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly selectedPlatformName = signal('');
 
-  protected readonly changelog = inject(ChangelogService);
-  protected readonly systemRequirements = SYSTEM_REQUIREMENTS;
+  protected readonly mode = inject(ModeService).currentMode;
+  protected readonly isMobile = inject(ViewportService).isMobile;
+  protected readonly releasesUrl = `${REPO_URL}/releases`;
 
-  private readonly releasesResource = rxResource({
-    stream: () => this.github.get<GitHubRelease[]>(`/repos/${RCLONE_MANAGER_REPO}/releases`),
+  protected readonly releases = rxResource({
+    stream: () => this.github.getReleases(RCLONE_MANAGER_REPO_ID),
   });
 
-  private readonly changelogResource = rxResource({
-    stream: () => this.changelog.fetchFullChangelog(),
+  private readonly stableReleases = computed(() => {
+    const releases = this.releases.hasValue() ? this.releases.value() : [];
+    return releases
+      .filter(
+        (release) => !release.prerelease && !!release.published_at &&
+          isServerRelease(release) === (this.mode() === 'server'),
+      )
+      .sort((a, b) => Date.parse(b.published_at ?? '') - Date.parse(a.published_at ?? ''));
   });
 
-  protected readonly isLoading = computed(() => this.releasesResource.isLoading());
-  protected readonly changelogLoading = computed(() => this.changelogResource.isLoading());
-
-  protected readonly error = computed(() =>
-    this.releasesResource.error() ? DOWNLOADS_MESSAGES.ERROR_LOADING : null,
-  );
-
-  protected readonly mode = computed(() => this.modeService.currentMode());
-  protected readonly changelogVersions = computed(
-    () =>
-      this.changelogResource.value() ?? (this.changelogResource.error() ? FALLBACK_CHANGELOG : []),
-  );
-
-  private readonly filteredReleases = computed(() => {
-    const releases = (this.releasesResource.value() ?? []).filter((release) => !release.prerelease);
-    const filtered =
-      this.mode() === 'server'
-        ? releases.filter((release) => isServerRelease(release))
-        : releases.filter((release) => !isServerRelease(release));
-
-    return [...filtered].sort(
-      (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
-    );
-  });
-
-  protected readonly latestRelease = computed(() => {
-    const releases = this.filteredReleases();
-    return releases.length > 0 ? releases[0] : this.error() ? FALLBACK_RELEASE : null;
-  });
-
-  protected readonly latestReleaseBodyHtml = computed(() => {
-    if (this.error()) return FALLBACK_RELEASE_BODY_HTML;
-
-    const release = this.latestRelease();
-    if (!release) return '';
-    // Sanitize before binding to innerHTML; the body comes from the GitHub API.
-    return DOMPurify.sanitize(marked.parse(release.body || '') as string);
-  });
+  protected readonly latestRelease = computed(() => this.stableReleases()[0]);
 
   protected readonly platforms = computed(() => {
-    if (this.releasesResource.error()) {
-      return this.mode() === 'server'
-        ? structuredClone(SERVER_PLATFORMS_CONFIG).filter(
-            (platform) => platform.packageManagers?.length,
-          )
-        : FALLBACK_PLATFORMS;
-    }
-    return buildDownloadPlatforms(this.filteredReleases(), this.mode());
+    const releases = this.stableReleases();
+    return releases.length
+      ? buildDownloadPlatforms(releases, this.mode())
+      : this.mode() === 'server'
+        ? SERVER_PLATFORMS_CONFIG
+        : DESKTOP_PLATFORMS_CONFIG;
   });
 
-  protected readonly assetCount = computed(() => {
-    const assets = this.latestRelease()?.assets;
-    if (!assets) return 0;
-    return assets.filter((asset) => createDownloadOption(asset) !== null).length;
-  });
-
-  reloadData(): void {
-    this.releasesResource.reload();
-    this.changelogResource.reload();
-  }
-
-  copyCommand(command: string): void {
-    navigator.clipboard.writeText(command).then(
-      () => this.showSnackBar(DOWNLOADS_MESSAGES.COPY_SUCCESS),
-      () => this.showSnackBar(DOWNLOADS_MESSAGES.COPY_FAILURE, true),
+  protected readonly selectedPlatform = computed(() => {
+    const platforms = this.platforms();
+    const wanted = this.selectedPlatformName();
+    return (
+      platforms.find((platform) => this.platformLabel(platform.name) === wanted) ?? platforms[0]
     );
+  });
+
+  protected platformLabel(name: string): string {
+    return name.replace(/ \(Server\)$/, '');
   }
 
-  openExternalLink(url: string): void {
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
-
-  private showSnackBar(message: string, isError = false): void {
-    this.snackBar.open(message, DOWNLOADS_MESSAGES.CLOSE_ACTION, {
-      duration: SNACKBAR_DURATION_MS,
-      panelClass: isError ? ['error-snackbar'] : [],
-    });
+  protected selectPlatform(name: string): void {
+    this.selectedPlatformName.set(this.platformLabel(name));
   }
 }

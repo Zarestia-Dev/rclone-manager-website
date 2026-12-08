@@ -1,0 +1,43 @@
+@if (inline()) {
+  <details #details (toggle)="details.open && revealActiveLink(inlineNav)">
+    <summary #summary>
+      <mat-icon aria-hidden="true">toc</mat-icon>
+      On this page
+      <mat-icon class="expand-icon" aria-hidden="true">expand_more</mat-icon>
+    </summary>
+    <nav #inlineNav class="inline-toc-menu" aria-label="On this page">
+      <ng-container *ngTemplateOutlet="sectionLinks" />
+    </nav>
+  </details>
+} @else {
+  <h2 class="toc-title"><mat-icon aria-hidden="true">toc</mat-icon> On this page</h2>
+  <div class="toc-scroll">
+    <nav class="toc-nav" aria-label="On this page" #tocNav>
+      <svg class="toc-tree-svg" aria-hidden="true">
+        <path [attr.d]="geometry()?.pathD" class="connector-line-bg" />
+        <path
+          [attr.d]="geometry()?.pathD"
+          class="connector-line-active"
+          [style.stroke-dasharray]="marker()?.dashArray"
+          [style.stroke-dashoffset]="marker()?.dashOffset"
+          [class.visible]="!!marker()"
+        />
+      </svg>
+      <ng-container *ngTemplateOutlet="sectionLinks" />
+    </nav>
+  </div>
+}
+
+<ng-template #sectionLinks>
+  @for (link of links(); track link.id) {
+    <a
+      #tocLink
+      class="toc-link"
+      [class.toc-section]="link.relLevel === 0"
+      [style.--toc-level]="link.relLevel"
+      [attr.aria-current]="activeId() === link.id ? 'location' : null"
+      [href]="sectionHref(link.id)"
+      (click)="sectionSelected.emit({ id: link.id, event: $event })"
+    >{{ link.text }}</a>
+  }
+</ng-template>

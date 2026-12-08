@@ -6,7 +6,6 @@ import { RoadmapService } from './roadmap.service';
 import { RoadmapData } from './roadmap.models';
 
 const ROADMAP: RoadmapData = {
-  lastUpdated: '2026-01-01T00:00:00Z',
   items: [
     {
       title: 'Active work',
@@ -41,18 +40,24 @@ describe('RoadmapBoard', () => {
     }).compileComponents();
   });
 
-  it('renders items in their status columns', async () => {
+  it('filters the board and announces the selected status', async () => {
     const fixture = TestBed.createComponent(RoadmapBoard);
     await fixture.whenStable();
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelectorAll('.roadmap-card')).toHaveLength(3);
-    expect(element.querySelector('.roadmap-column.in-progress')?.textContent).toContain(
-      'Active work',
-    );
-    expect(element.querySelector('.roadmap-column.todo')?.textContent).toContain('Planned work');
-    expect(element.querySelector('.roadmap-column.done')?.textContent).toContain('Shipped work');
+    const filters = element.querySelectorAll<HTMLButtonElement>('.status-filter');
+    expect(element.querySelectorAll('.roadmap-item')).toHaveLength(1);
+    expect(element.querySelector('.roadmap-item')?.textContent).toContain('Active work');
+
+    filters[1].click();
+    fixture.detectChanges();
+    expect(filters[1].getAttribute('aria-pressed')).toBe('true');
+    expect(element.querySelector('.roadmap-item')?.textContent).toContain('Planned work');
+
+    filters[2].click();
+    fixture.detectChanges();
+    expect(element.querySelector('.roadmap-item')?.textContent).toContain('Shipped work');
   });
 
   it('renders inline markdown in descriptions', async () => {
@@ -60,7 +65,9 @@ describe('RoadmapBoard', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('In progress');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.roadmap-item strong')?.textContent,
+    ).toBe('progress');
   });
 
   it('shows the error state when loading fails', async () => {
@@ -77,7 +84,7 @@ describe('RoadmapBoard', () => {
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Could not load roadmap. Please try again later.',
+      'The project board could not be loaded.',
     );
   });
 });

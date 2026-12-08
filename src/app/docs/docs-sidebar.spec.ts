@@ -32,9 +32,9 @@ describe('parseSidebar', () => {
 
     expect(quickLinks).toHaveLength(1);
     expect(quickLinks[0].title).toBe('GitHub');
-    expect(sections.flatMap((section) => section.items).some((item) => item.title === 'GitHub')).toBe(
-      false,
-    );
+    expect(
+      sections.flatMap((section) => section.items).some((item) => item.title === 'GitHub'),
+    ).toBe(false);
   });
 
   it('marks external links and keeps their URL', () => {
@@ -46,6 +46,17 @@ describe('parseSidebar', () => {
       isExternal: true,
       url: 'https://example.com/guide',
       assetPath: undefined,
+    });
+  });
+
+  it('keeps commas and equals signs inside a quoted description', () => {
+    const { sections } = parseSidebar(
+      '## Section\n- [Page](page.md) {description="Use copy, sync and speed=fast", icon=sync}',
+    );
+
+    expect(sections[0].items[0]).toMatchObject({
+      description: 'Use copy, sync and speed=fast',
+      icon: 'sync',
     });
   });
 

@@ -1,15 +1,15 @@
-# Troubleshooting Guide
+# Troubleshooting
 
-If you are running into issues with RClone Manager, please select the category below that best matches your problem or operating system.
+Start with the guide for the system running RClone Manager.
 
-## [[icon:folder.primary]] Categories
+- [Linux](troubleshooting-linux.md) covers Wayland and X11 rendering, Flatpak permissions and mounts.
+- [macOS](troubleshooting-macos.md) covers Gatekeeper and macFUSE.
+- [Windows](troubleshooting-windows.md) covers WebView2, WinFsp and Windows-specific path issues.
+- [Server configuration](../platform/configuration-server.md) covers bind addresses, authentication, TLS, OAuth and container permissions.
+- [Android support](../platform/configuration-android.md) covers engine behavior and permission prompts.
 
-- **[Linux Specific](troubleshooting-linux.md)** – Wayland/X11 rendering, Flatpak sockets, and permission issues.
-- **[macOS Specific](troubleshooting-macos.md)** – "App is damaged" Gatekeeper bypass, macFUSE permissions.
-- **[Windows Specific](troubleshooting-windows.md)** – WinFsp drivers, path length limits, firewall blocks.
+## What to include when asking for help
 
----
+Include the RClone Manager and Rclone versions, operating system, edition, installation method and the shortest steps that reproduce the issue. Share the relevant error or log excerpt after removing passwords, access tokens, account details and private paths.
 
-### Still stuck?
-
-If none of these guides solve your problem, please check our [GitHub Issues](https://github.com/Zarestia-Dev/rclone-manager/issues) to see if others have reported it, or open a new ticket with your logs.
+Use [Discussions](https://github.com/Zarestia-Dev/rclone-manager/discussions) for setup and usage questions. Use the [application issue tracker](https://github.com/Zarestia-Dev/rclone-manager/issues/new/choose) for reproducible bugs, or the [website issue tracker](https://github.com/Zarestia-Dev/rclone-manager-website/issues/new/choose) for documentation and site problems.

@@ -1,102 +1,44 @@
-<div class="nav-sheet-container">
-  <div class="drag-handle"></div>
+<header class="sheet-header">
+  <h2>Browse docs</h2>
+  <button type="button" mat-icon-button aria-label="Close documentation menu" (click)="close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</header>
+<app-docs-search [inline]="true" (resultSelected)="selectItem($event.item, $event.event, $event.term)" />
 
-  <div class="sheet-header">
-    <div class="sheet-search">
-      <mat-icon>search</mat-icon>
-      <input
-        type="text"
-        placeholder="Search docs..."
-        [value]="searchService.searchQuery()"
-        (input)="onSearchInput($event)"
-        (keydown.escape)="searchService.searchQuery.set('')"
-        aria-label="Search documentation"
-      />
-      @if (searchService.searchQuery().length >= 2) {
-        <button class="clear-btn" (click)="searchService.searchQuery.set('')" aria-label="Clear search">
-          <mat-icon>close</mat-icon>
-        </button>
-      } @else if (searchService.isIndexing()) {
-        <mat-spinner diameter="14" class="search-spinner"></mat-spinner>
-      }
-    </div>
-  </div>
-
-  <div class="sheet-content">
-    <!-- Search results mode -->
-    @if (searchService.searchQuery().length >= 2) {
-      <div class="results-header">
-        <span
-          >{{ searchService.searchHits().length }} Result{{
-            searchService.searchHits().length !== 1 ? 's' : ''
-          }}</span
-        >
-      </div>
-
-      @for (hit of searchService.searchHits(); track hit.item.title) {
-        <div
-          class="search-hit"
-          (click)="selectItem(hit.item, searchService.searchQuery())"
-          tabindex="0"
-          role="button"
-        >
-          <div class="hit-meta">
-            <mat-icon>{{ hit.item.icon || 'description' }}</mat-icon>
-            <span class="hit-section">{{ hit.sectionTitle }}</span>
-          </div>
-          <div class="hit-title">{{ hit.item.title }}</div>
-          <div class="hit-snippet" [innerHTML]="hit.snippet"></div>
-        </div>
-      } @empty {
-        <div class="no-results">
-          @if (searchService.isIndexing()) {
-            <div class="indexing-feedback">
-              <mat-icon svgIcon="spinner"></mat-icon>
-              <p>Updating search index...</p>
-            </div>
-          } @else {
-            <mat-icon>search_off</mat-icon>
-            <p>No matches for "{{ searchService.searchQuery() }}"</p>
-          }
-        </div>
-      }
-
-      <!-- Normal nav mode -->
-    } @else {
-      @for (section of docs.docSections(); track section.title) {
-        <div class="sheet-section">
-          <h3 class="sheet-section-title">{{ section.title }}</h3>
-          <div class="sheet-items">
-            @for (item of section.items; track item.title) {
-              <button
-                mat-button
-                class="sheet-item"
-                [class.active]="data.selectedItem()?.title === item.title"
-                (click)="selectItem(item)"
-              >
-                <mat-icon class="main-icon">{{ item.icon || 'description' }}</mat-icon>
-                <span class="item-title">{{ item.title }}</span>
-                @if (item.isExternal) {
-                  <mat-icon class="external-icon">open_in_new</mat-icon>
-                }
-              </button>
-            }
-          </div>
-        </div>
-      }
-
+@if (!search.hasQuery()) {
+  <nav class="sheet-content" aria-label="Documentation pages">
+    @for (section of docs.docSections(); track section.title) {
       <div class="sheet-section">
-        <h3 class="sheet-section-title">Quick Links</h3>
-        <div class="sheet-items">
-          @for (link of docs.quickLinks(); track link.title) {
-            <button mat-button (click)="selectItem(link)" class="sheet-item">
-              <mat-icon class="main-icon">{{ link.icon }}</mat-icon>
-              <span class="item-title">{{ link.title }}</span>
-              <mat-icon class="external-icon">open_in_new</mat-icon>
-            </button>
-          }
-        </div>
+        <h3>{{ section.title }}</h3>
+        @for (item of section.items; track item.title) {
+          <a
+            class="sheet-item"
+            [attr.aria-current]="data.selectedItem() === item ? 'page' : null"
+            [href]="itemHref(item)"
+            [attr.target]="item.isExternal ? '_blank' : null"
+            [attr.rel]="item.isExternal ? 'noopener noreferrer' : null"
+            (click)="selectItem(item, $event)"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon || 'description' }}</mat-icon>
+            <span>{{ item.title }}</span>
+            @if (item.isExternal) {
+              <mat-icon class="external-icon" aria-hidden="true">open_in_new</mat-icon>
+            }
+          </a>
+        }
       </div>
     }
-  </div>
-</div>
+
+    <div class="sheet-section">
+      <h3>Quick links</h3>
+      @for (link of docs.quickLinks(); track link.title) {
+        <a class="sheet-item" [href]="link.url" target="_blank" rel="noopener noreferrer">
+          <mat-icon aria-hidden="true">{{ link.icon || 'link' }}</mat-icon>
+          <span>{{ link.title }}</span>
+          <mat-icon class="external-icon" aria-hidden="true">open_in_new</mat-icon>
+        </a>
+      }
+    </div>
+  </nav>
+}

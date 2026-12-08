@@ -1,52 +1,28 @@
-# [[icon:rocket_launch.primary]] Getting Started
+# Getting started
 
-Welcome to **RClone Manager**! This guide provides a high-level overview to help you install, launch, and configure the application for the first time.
+Set up RClone Manager, open a storage location and verify that the app can list its files.
 
----
+## 1. Choose where to run it {#installation}
 
-## [[icon:help_outline.primary]] What is RClone Manager?
+- **Desktop:** install the app on [Windows](../platform/installation-windows.md), [macOS](../platform/installation-macos.md) or [Linux](../platform/installation-linux.md).
+- **Server:** follow [Server installation](installation-server.md) and open the address of your server in a browser.
+- **Android:** check the [Android beta guide](../platform/configuration-android.md) for installation and platform limitations.
 
-**RClone Manager** is a sophisticated, open-source GUI designed to simplify the management of [Rclone](https://rclone.org/) remotes. It offers a seamless interface for handling complex cloud storage operations, including encrypted transfers, automated synchronization, and cloud drive mounting.
+## 2. Complete first launch {#first-launch}
 
----
+1. Launch the app or open your Server URL. Follow the setup prompts if Rclone still needs to be installed.
+2. In **Select Rclone Config**, choose **Default** for the standard configuration path or **Custom** to select a different existing `rclone.conf`. On Server, that path is on the host or inside the container.
+3. In **Choose Primary UI**, select **Classic Dashboard** for the home screen and remote controls, **File Browser (Nautilus)** for file management, or **Flow Workspace** for quick runs and workflows. You can switch through the application menu later.
+4. Select **Get Started**.
 
-## [[icon:get_app.primary]] Installation
+## 3. Configure a remote
 
-To begin, please select the installation guide for your specific operating system:
+A remote is a named Rclone connection to a storage location. An existing configuration brings its remotes with it. To add one, open **+** and choose **Quick Remote** for a supported provider or **Detailed Remote** to set provider-specific fields. Follow the provider's sign-in or credential instructions, then save.
 
-- [[icon:desktop_mac.accent]] **[Install on macOS](../platform/installation-macos.md)**
-- [[icon:window.accent]] **[Install on Windows](../platform/installation-windows.md)**
-- [[icon:terminal.accent]] **[Install on Linux](../platform/installation-linux.md)**
-- [[icon:android.accent]] **[Install on Android (Beta)](../platform/configuration-android.md)**
+Open the application menu and choose **File Browser**. Select the remote from the sidebar and confirm that you can open a folder. See [Remote management](../user-guide/remote-management.md) for OAuth, editing and the File Browser.
 
-> [!TIP]
-> **New to Rclone?**  
-> If you don't have Rclone installed yet, don't worry! RClone Manager features a built-in setup wizard that can automatically download and configure the core Rclone binary for you on the first run.
+## 4. Run a test transfer {#next-steps}
 
----
+Open a remote and use its **Operations** tab to create a **Copy** profile with a small source folder and a separate test destination. Enable **Dry Run** to preview the transfer. When the preview matches what you expect, disable **Dry Run**, start the profile and confirm that the files appear at the destination.
 
-## [[icon:flag.primary]] First Launch
-
-Once the installation is complete, follow these steps to initialize your environment:
-
-1.  **Launch the App**: Open **RClone Manager** from your system's application menu.
-2.  **Security Authorization**: On some systems, you may need to authorize the application manually. Please refer to our **[Troubleshooting](../support/troubleshooting.md)** guide for platform-specific security bypass instructions.
-3.  **Initial Setup**: The application will guide you through the process of linking your first cloud storage provider or importing an existing `rclone.conf` file.
-
----
-
-## [[icon:menu_book.primary]] Next Steps
-
-Continue your journey with our detailed feature guides:
-
-- [[icon:settings.accent]] **[Configuration](configuration.md)** – Master remote setup and global application preferences.
-- [[icon:auto_stories.accent]] **[Remote Management](../user-guide/remote-management.md)** – Learn the fundamentals of file transfers, sync operations, and mounting.
-- [[icon:build.accent]] **[Troubleshooting](../support/troubleshooting.md)** – Find professional solutions for common setup and runtime issues.
-
----
-
-## [[icon:contact_support.primary]] Support & Resources
-
-- [[icon:code.accent]] **Source Code:** [github.com/Zarestia-Dev/rclone-manager](https://github.com/Zarestia-Dev/rclone-manager)
-- [[icon:help.primary]] **Issue Tracker:** [Report a bug](https://github.com/Zarestia-Dev/rclone-manager/issues)
-- [[icon:update.success]] **Stay Updated:** Follow the repository to get notified of new releases.
+[Sync and transfer jobs](../user-guide/sync-and-transfer.md) explains the differences between Copy, Sync, Move and Bisync, and where to inspect transfer results.

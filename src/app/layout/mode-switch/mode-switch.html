@@ -1,0 +1,18 @@
+<button
+  type="button"
+  [attr.aria-label]="modeService.modeLabel() + ' mode. Switch to ' + nextModeLabel()"
+  [title]="'Switch to ' + nextModeLabel()"
+  (click)="modeService.toggleMode()"
+>
+  <span class="mode-window" aria-hidden="true">
+    <span class="mode-option desktop-option">
+      <mat-icon class="mode-icon">monitor</mat-icon>
+      Desktop
+    </span>
+    <span class="mode-option server-option">
+      <mat-icon class="mode-icon">dns</mat-icon>
+      Server
+    </span>
+  </span>
+  <mat-icon class="swap-icon" aria-hidden="true">swap_vert</mat-icon>
+</button>
