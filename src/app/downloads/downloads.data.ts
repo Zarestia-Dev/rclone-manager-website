@@ -160,12 +160,19 @@ export const CHANGELOG_SECTION_ORDER = ['warning', 'added', 'changed', 'fixed', 
 export const ARCHITECTURE_PATTERNS = {
   x64: ['x64', 'amd64', 'x86_64'],
   ARM64: ['arm64', 'aarch64'],
+  ARMv7: ['armv7'],
+  ARMv6: ['armv6'],
+  // Checked after x64: `x86_64` contains `x86`.
+  x86: ['x86'],
   Universal: ['universal', 'all'],
 };
 
 export const ARCHITECTURE_NAMES = {
   x64: 'x64',
   ARM64: 'ARM64',
+  ARMv7: 'ARMv7',
+  ARMv6: 'ARMv6',
+  x86: 'x86',
   Universal: 'Universal',
   Unknown: 'Unknown',
 };

@@ -156,8 +156,8 @@ directory convention.
   updater looks for. Up to 0.3.7 they were `headless-v*`; the `headless-v0.3.7`
   release stays published, since it moves the RClone Manager Headless app's
   installations to the server.
-- **Targets:** Linux, Windows, and macOS on x86_64 and aarch64.
-- **Assets:** `rclone-manager-server-<version>-<os>-<x64|arm64>.zip` for every
+- **Targets:** Linux, Windows, and macOS on x86_64 and aarch64, plus Linux on 32-bit x86, ARMv7 and ARMv6.
+- **Assets:** `rclone-manager-server-<version>-<os>-<x64|arm64|x86|armv7|armv6>.zip` for every
   target. Each ZIP contains the executable, `LICENSE`, a short `README.txt` and, on
   Linux, the systemd unit template. Linux and Windows also get the same executable
   as `rclone-manager-server-<version>-linux-<arch>.deb`, `.rpm` and `.pkg.tar.zst`

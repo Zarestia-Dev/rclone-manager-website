@@ -37,7 +37,7 @@ export function createDownloadOption(asset: GitHubAsset): DownloadOption | null 
   if (isIgnoredAsset(name)) return null;
 
   // Server and portable ZIPs follow the release pipeline contract:
-  // rclone-manager-<kind>-<version>-<os>-<x64|arm64>.zip, and up to 0.3.7
+  // rclone-manager-<kind>-<version>-<os>-<x64|arm64|x86|armv7|armv6>.zip (x86, armv7 and armv6: the Linux server), and up to 0.3.7
   // <kind>-<os>-<x86_64|aarch64>-<version>.zip
   if (
     name.startsWith('server-') ||
@@ -45,7 +45,7 @@ export function createDownloadOption(asset: GitHubAsset): DownloadOption | null 
     /^rclone-manager-(?:server|portable)-.*\.zip$/.test(name)
   ) {
     const match =
-      /^rclone-manager-(server|portable)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?-(linux|windows|macos)-(x64|arm64)\.zip$/.exec(
+      /^rclone-manager-(server|portable)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?-(linux|windows|macos)-(x64|arm64|x86|armv7|armv6)\.zip$/.exec(
         name,
       ) ??
       /^(server|portable)-(linux|windows|macos)-(x86_64|aarch64)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?\.zip$/.exec(
@@ -55,7 +55,15 @@ export function createDownloadOption(asset: GitHubAsset): DownloadOption | null 
 
     const [, kind, os, arch] = match;
     const architecture =
-      arch === 'x64' || arch === 'x86_64' ? ARCHITECTURE_NAMES.x64 : ARCHITECTURE_NAMES.ARM64;
+      arch === 'x64' || arch === 'x86_64'
+        ? ARCHITECTURE_NAMES.x64
+        : arch === 'x86'
+          ? ARCHITECTURE_NAMES.x86
+          : arch === 'armv7'
+            ? ARCHITECTURE_NAMES.ARMv7
+            : arch === 'armv6'
+              ? ARCHITECTURE_NAMES.ARMv6
+              : ARCHITECTURE_NAMES.ARM64;
     const osName = SERVER_OS_NAMES[os];
     return {
       name: asset.name,
@@ -197,10 +205,12 @@ export function compareDownloadOptions(a: DownloadOption, b: DownloadOption): nu
   if (aType === 'Android APK' && bType === 'Android APK') {
     return androidRank(a.architecture) - androidRank(b.architecture);
   }
-  if (a.architecture === 'x64' && b.architecture === 'ARM64') return -1;
-  if (a.architecture === 'ARM64' && b.architecture === 'x64') return 1;
-  return 0;
+  const aRank = DESKTOP_ORDER.indexOf(a.architecture);
+  const bRank = DESKTOP_ORDER.indexOf(b.architecture);
+  return aRank === -1 || bRank === -1 ? 0 : aRank - bRank;
 }
+
+const DESKTOP_ORDER = ['x64', 'ARM64', 'ARMv7', 'ARMv6', 'x86'];
 
 const ANDROID_ORDER = ['ARM64', 'ARMv7', 'x64', 'x86'];
 
@@ -216,6 +226,15 @@ function detectArchitecture(name: string): string {
   if (ARCHITECTURE_PATTERNS.ARM64.some((pattern) => name.includes(pattern))) {
     return ARCHITECTURE_NAMES.ARM64;
   }
+  if (ARCHITECTURE_PATTERNS.ARMv7.some((pattern) => name.includes(pattern))) {
+    return ARCHITECTURE_NAMES.ARMv7;
+  }
+  if (ARCHITECTURE_PATTERNS.ARMv6.some((pattern) => name.includes(pattern))) {
+    return ARCHITECTURE_NAMES.ARMv6;
+  }
+  if (ARCHITECTURE_PATTERNS.x86.some((pattern) => name.includes(pattern))) {
+    return ARCHITECTURE_NAMES.x86;
+  }
   if (ARCHITECTURE_PATTERNS.Universal.some((pattern) => name.includes(pattern))) {
     return ARCHITECTURE_NAMES.Universal;
   }
@@ -227,9 +246,6 @@ function isIgnoredAsset(name: string): boolean {
     name.includes('.sig') ||
     name.includes('source code') ||
     name === 'latest.json' ||
-    /(?:sha256|checksums)/.test(name) ||
-    // 0.3.7 server packages published under the Headless name, kept for the
-    // 0.3.6 app's updater.
-    /^rclone\.manager\.headless[_-]0\.3\.7[-_].*\.(?:deb|rpm)$/.test(name)
+    /(?:sha256|checksums)/.test(name)
   );
 }

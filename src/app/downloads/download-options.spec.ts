@@ -138,6 +138,38 @@ describe('server and portable ZIP downloads', () => {
     });
   });
 
+  it('maps the 32-bit Linux server archives and sorts them after x64 and ARM64', () => {
+    expect(parse('rclone-manager-server-0.3.9-linux-x86.zip')).toMatchObject({
+      displayName: 'Server (x86, .zip)',
+      architecture: 'x86',
+      type: 'Server Archive',
+      platformIndex: 2,
+    });
+    expect(parse('rclone-manager-server-0.3.9-linux-armv7.zip')).toMatchObject({
+      displayName: 'Server (ARMv7, .zip)',
+      architecture: 'ARMv7',
+      type: 'Server Archive',
+      platformIndex: 2,
+    });
+    expect(parse('rclone-manager-server-0.3.9-linux-armv6.zip')).toMatchObject({
+      displayName: 'Server (ARMv6, .zip)',
+      architecture: 'ARMv6',
+      type: 'Server Archive',
+      platformIndex: 2,
+    });
+    const sorted = ['x86', 'ARMv6', 'ARMv7', 'ARM64', 'x64']
+      .map((architecture): DownloadOption => ({
+        name: architecture,
+        architecture,
+        sizeBytes: 1048576,
+        url: `https://example.com/${architecture}`,
+        type: 'DEB Package',
+      }))
+      .sort(compareDownloadOptions)
+      .map((option) => option.architecture);
+    expect(sorted).toEqual(['x64', 'ARM64', 'ARMv7', 'ARMv6', 'x86']);
+  });
+
   it('maps the server packages that replaced the headless app', () => {
     for (const [name, type, architecture, platformIndex] of [
       ['RClone.Manager.Server_0.3.7_amd64.deb', 'DEB Package', 'x64', 2],
@@ -163,24 +195,20 @@ describe('server and portable ZIP downloads', () => {
       ['rclone-manager-server-0.3.8-linux-x64.deb', 'DEB Package', 'x64', 2],
       ['rclone-manager-server-0.3.8-linux-arm64.rpm', 'RPM Package', 'ARM64', 2],
       ['rclone-manager-server-0.3.8-linux-x64.pkg.tar.zst', 'Arch Package', 'x64', 2],
+      ['rclone-manager-server-0.3.9-linux-x86.deb', 'DEB Package', 'x86', 2],
+      ['rclone-manager-server-0.3.9-linux-x86.rpm', 'RPM Package', 'x86', 2],
+      ['rclone-manager-server-0.3.9-linux-x86.pkg.tar.zst', 'Arch Package', 'x86', 2],
+      ['rclone-manager-server-0.3.9-linux-armv7.deb', 'DEB Package', 'ARMv7', 2],
+      ['rclone-manager-server-0.3.9-linux-armv7.rpm', 'RPM Package', 'ARMv7', 2],
+      ['rclone-manager-server-0.3.9-linux-armv7.pkg.tar.zst', 'Arch Package', 'ARMv7', 2],
+      ['rclone-manager-server-0.3.9-linux-armv6.deb', 'DEB Package', 'ARMv6', 2],
+      ['rclone-manager-server-0.3.9-linux-armv6.rpm', 'RPM Package', 'ARMv6', 2],
+      ['rclone-manager-server-0.3.9-linux-armv6.pkg.tar.zst', 'Arch Package', 'ARMv6', 2],
       ['rclone-manager-server-0.3.8-windows-arm64-setup.exe', 'EXE Installer', 'ARM64', 0],
       ['rclone-manager-server-0.3.8-windows-x64.msi', 'MSI Installer', 'x64', 0],
     ] as const) {
       expect(parse(name)).toMatchObject({ type, architecture, platformIndex });
     }
-  });
-
-  it('skips the 0.3.7 server packages copied under the Headless name', () => {
-    for (const name of [
-      'RClone.Manager.Headless_0.3.7-beta.2_amd64.deb',
-      'RClone.Manager.Headless_0.3.7_arm64.deb',
-      'RClone.Manager.Headless-0.3.7-beta.2-1.x86_64.rpm',
-      'RClone.Manager.Headless-0.3.7-1.aarch64.rpm',
-    ]) {
-      expect(parse(name)).toBeNull();
-    }
-    expect(parse('RClone.Manager.Headless_0.3.6_amd64.deb')?.type).toBe('DEB Package');
-    expect(parse('RClone.Manager.Headless-0.3.6-1.x86_64.rpm')?.type).toBe('RPM Package');
   });
 });
 

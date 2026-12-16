@@ -26,11 +26,11 @@ See **Moving from RClone Manager Headless** below.
 Open [Downloads](/downloads), select **Server** in the navigation bar and choose a **Server** archive. You can also browse the
 [server releases](https://github.com/Zarestia-Dev/rclone-manager/releases) (tagged `server-v<version>`, `headless-v<version>` up to 0.3.7).
 
-| OS      | Architectures | Archive                                              |
-| ------- | ------------- | ---------------------------------------------------- |
-| Linux   | x64, arm64    | `rclone-manager-server-<version>-linux-<arch>.zip`   |
-| Windows | x64, arm64    | `rclone-manager-server-<version>-windows-<arch>.zip` |
-| macOS   | x64, arm64    | `rclone-manager-server-<version>-macos-<arch>.zip`   |
+| OS      | Architectures                 | Archive                                              |
+| ------- | ----------------------------- | ---------------------------------------------------- |
+| Linux   | x64, arm64, x86, armv7, armv6 | `rclone-manager-server-<version>-linux-<arch>.zip`   |
+| Windows | x64, arm64                    | `rclone-manager-server-<version>-windows-<arch>.zip` |
+| macOS   | x64, arm64                    | `rclone-manager-server-<version>-macos-<arch>.zip`   |
 
 Each ZIP contains a `rclone-manager-server/` folder with the executable, `LICENSE`,
 a short `README.txt` and, on Linux, a systemd unit template. The executable embeds
@@ -39,6 +39,11 @@ Extract the archive, then run `./rclone-manager-server --host 127.0.0.1 --port 8
 on Linux/macOS, or
 `.\rclone-manager-server.exe --host 127.0.0.1 --port 8080` in Windows PowerShell.
 Then open `http://localhost:8080`.
+
+The x86, armv7 and armv6 archives are the 32-bit Linux builds (32-bit x86, and ARM with
+hardware floating point: armv7 for ARMv7 CPUs, armv6 for the Raspberry Pi 1 and Zero)
+and exist for Linux only; Windows and macOS have no 32-bit
+build.
 
 Linux archives require glibc 2.35+ and the D-Bus runtime library (for example,
 `libdbus-1-3` on Debian/Ubuntu). Mounting requires FUSE. These archives are not
@@ -192,13 +197,13 @@ through the application's engine setup.
 
 Each release also has the server as packages for desktop machines:
 
-| Package       | File                                                             | Installs for     |
-| ------------- | ---------------------------------------------------------------- | ---------------- |
-| DEB           | `rclone-manager-server-<version>-linux-<x64\|arm64>.deb`         | All users        |
-| RPM           | `rclone-manager-server-<version>-linux-<x64\|arm64>.rpm`         | All users        |
-| Arch package  | `rclone-manager-server-<version>-linux-<x64\|arm64>.pkg.tar.zst` | All users        |
-| Windows setup | `rclone-manager-server-<version>-windows-<x64\|arm64>-setup.exe` | The current user |
-| Windows MSI   | `rclone-manager-server-<version>-windows-<x64\|arm64>.msi`       | All users        |
+| Package       | File                                                                                | Installs for     |
+| ------------- | ----------------------------------------------------------------------------------- | ---------------- |
+| DEB           | `rclone-manager-server-<version>-linux-<x64\|arm64\|x86\|armv7\|armv6>.deb`         | All users        |
+| RPM           | `rclone-manager-server-<version>-linux-<x64\|arm64\|x86\|armv7\|armv6>.rpm`         | All users        |
+| Arch package  | `rclone-manager-server-<version>-linux-<x64\|arm64\|x86\|armv7\|armv6>.pkg.tar.zst` | All users        |
+| Windows setup | `rclone-manager-server-<version>-windows-<x64\|arm64>-setup.exe`                    | The current user |
+| Windows MSI   | `rclone-manager-server-<version>-windows-<x64\|arm64>.msi`                          | All users        |
 
 They add a menu entry and update from inside the app: the DEB, RPM and Arch
 package through `pkexec`, which asks for the administrator password in the desktop
