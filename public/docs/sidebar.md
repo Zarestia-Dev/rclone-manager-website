@@ -21,6 +21,9 @@
 ## User Guide {icon=menu_book, description="Learn how to use RClone Manager effectively"}
 
 - [Remote Management](user-guide/remote-management.md) {description="Learn how to manage remotes, run sync/copy jobs, and more", icon=folder_shared}
+- [File Browser](user-guide/file-browser.md) {description="Browse, copy, upload and download files, and open them in the viewer", icon=folder_open}
+- [Config File Editor](user-guide/config-file-editor.md) {description="Edit rclone.conf in the app, also on a remote backend", icon=edit_note}
+- [Settings](user-guide/settings.md) {description="Preferences, Rclone flags and settings from the environment", icon=settings}
 - [Sync & Transfer Jobs](user-guide/sync-and-transfer.md) {description="Create sync, copy, move and bisync profiles and run them", icon=sync}
 - [Scheduler & Automations](user-guide/scheduler.md) {description="Run profiles on startup, on a cron schedule or when files change", icon=schedule}
 - [Visual Workflows](user-guide/workflows.md) {description="Node-based visual automation and pipeline editor", icon=account_tree}

@@ -132,7 +132,7 @@ RCLONE_MANAGER_CORE_RCLONE_BINARY=/usr/bin/rclone rclone-manager-server
 RCLONE_MANAGER_GENERAL_TRAY_ENABLED=false rclone-manager
 ```
 
-- The variable wins over the saved value for as long as it is set. It is never written to the settings file, and removing it brings the saved value back. Changing the setting in the app changes the saved value, not the override.
+- The variable wins over the saved value for as long as it is set. It is never written to the settings file, and removing it brings the saved value back. In **Preferences**, the setting shows **Set by an environment variable** and cannot be changed; **Details** on each setting names its variable.
 - Switches take `true` or `false`, numbers a number, and lists a JSON array (for example `RCLONE_MANAGER_CORE_RCLONE_ADDITIONAL_FLAGS='["--fast-list"]'`). Text is taken as it is.
 - A value that the setting does not accept (a log level that does not exist, a number out of range) is ignored and reported once in the log; the saved value stays in effect.
 - Settings that hold secrets cannot be overridden, and the variables above that have their own name (`RCLONE_MANAGER_HOST`, `RCLONE_MANAGER_DATA_DIR`, …) keep their meaning.

@@ -12,7 +12,7 @@ A mount exposes a remote or one of its folders as a drive or directory on the ma
 
 ## Configure a mount during remote setup {#1-configuring-a-mount-during-setup-quick-remote-modal}
 
-Open the **Quick Remote** dialog and configure its mount settings if that provider supports quick setup. To configure a remote you already use, open its **Mount** tab.
+In **Add New Remote**, select **Configure profiles** and choose **Mount** to set up a mount before the remote is created. To configure a remote you already use, open its **Mount** tab.
 
 ### Enable auto-mount on startup {#11-enable-auto-mount-on-startup}
 
@@ -22,7 +22,7 @@ Enable **Auto-Mount on Startup** to have the app attempt the profile when it sta
 
 **Source Path** is a folder inside the remote. For example, a remote named `Archive` and a source named `Projects` refer to `Archive:Projects`. **Destination Path** is the drive letter or local path where the files should appear. For Server, that local path is on the server or in the container.
 
-<img width="669" height="596" alt="Quick Remote dialog with source, destination and auto-mount options" src="https://github.com/user-attachments/assets/a8a4aac4-6dd3-4a78-80de-bd00eedb2e31" />
+<img width="700" alt="Mount profile of a new remote with source, destination and auto-mount options" src="../assets/add-remote-profiles.webp" />
 
 ### First mount {#13-immediate-execution}
 
@@ -30,7 +30,7 @@ After saving the remote, check the **Mount** tab. If the profile is not running,
 
 ## Configure mount profiles {#2-detailed-remote-add-modal}
 
-Use **Detailed Remote** when setting up custom mount types or flags. For an existing remote, edit or add a profile on its **Mount** tab.
+Mount types and flags are on the same **Mount** page under **Configure profiles**. For an existing remote, edit or add a profile on its **Mount** tab.
 
 ### Mount profiles {#21-mount-profiles}
 

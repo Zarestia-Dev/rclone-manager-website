@@ -1,12 +1,6 @@
 # [[icon:desktop_windows.primary]] Desktop Configuration
 
-RClone Manager is a cross-platform GUI application that provides an intuitive interface for managing Rclone remotes on Linux, Windows, and macOS.
-
----
-
-## [[icon:visibility.primary]] Overview
-
-The desktop version of RClone Manager runs as a native application on your computer, providing full access to all features through a modern, responsive interface that adapts to your system's theme and preferences.
+The desktop app runs on Linux, Windows and macOS. It starts its own Rclone engine, and can also connect to Rclone running on another computer (**Backend Management**). This page covers what is specific to the desktop: the tray, windows, folders and command line.
 
 ---
 
@@ -14,26 +8,24 @@ The desktop version of RClone Manager runs as a native application on your compu
 
 ### Remote Management
 
-- **Add/Edit/Delete/Clone**: Complete CRUD operations for all your remotes.
-- **OAuth Support**: Seamless authentication for cloud providers.
-- **Interactive Configuration**: Wizard-based setup for complex remotes.
-- **Encrypted Configs**: Automatic detection and handling of encrypted rclone configurations.
+- **Add, edit, clone and delete** remotes, with web sign-in for providers that need it. See [Remote Management](../user-guide/remote-management.md).
+- **Edit `rclone.conf`** directly in the [config file editor](../user-guide/config-file-editor.md).
+- **Encrypted config files** are unlocked with the password stored in the system keychain.
 
 ### Operations
 
 - **Mount**: Mount remotes as local drives with full VFS support.
 - **Serve**: Expose remotes via HTTP, WebDAV, FTP, SFTP, or DLNA.
-- **Sync/Copy/Move**: Powerful file operations with real-time feedback.
-- **Bisync**: Two-way synchronization with conflict detection.
+- **Sync, Copy, Move, Bisync, Check and Delete** profiles with progress and file reports. See [Sync & Transfer Jobs](../user-guide/sync-and-transfer.md).
+- **Windows only**: read sources from a VSS snapshot, and run a Sync before sign-in.
 - **Power Inhibitor**: OS-level sleep prevention on Linux (`systemd logind`), Windows (`SetThreadExecutionState`), and macOS (`NSProcessInfo`) while transfer operations or mounts are active. See **[Power Management & Safety](../user-guide/power-management.md)**.
 
 ### Scheduling & Automation
 
-- **Cron-like Syntax**: Advanced scheduling with full cron expression support.
-- **Flexible Operations**: Schedule any file operation.
+- **Cron schedules** for any profile. See [Scheduler & Automations](../user-guide/scheduler.md).
 - **Filesystem Watchers**: Local directory monitoring for automated sync runs. For debounce delays and net-change rules, see **[Filters & File Monitoring](../user-guide/filters-and-monitoring.md)**.
 - > [!TIP]
-  > **Example:** `15,45 8-18/2 * 1,11 1-5` runs every 2 hours at minutes 15 and 45, between 08:00–18:00, on Mondays & Fridays, in January and November.
+  > **Example:** `15,45 8-18/2 * 1,11 1-5` runs at minutes 15 and 45 of every second hour from 08:00 to 18:00, Monday to Friday, in January and November.
 
 ---
 
@@ -41,28 +33,21 @@ The desktop version of RClone Manager runs as a native application on your compu
 
 ### Main Window
 
-The interface is designed to be clean and efficient:
+- **Remotes**: every remote with the state of its mounts, serves and jobs.
+- **Quick actions**: up to three operations per remote, also in the tray menu.
+- **Jobs**: progress and transfer speed of running jobs, and the jobs that finished.
 
-- **Remote List**: All configured remotes with colored status indicators.
-- **Quick Actions**: Pin up to 3 primary operations per remote for one-tap access.
-- **Job Monitor**: Live progress tracking with detailed transfer speeds.
+### Settings
 
-### Settings & Customization
-
-Access comprehensive settings to tailor your experience:
-
-- **Theme**: Automatic switching between light and dark modes.
-- **Backend Options**: Configure global mount settings, buffers, and VFS flags. Default configurations can be pre-optimized or customized using **[Template Management](../user-guide/template-management.md)**.
-- **Memory Optimization**: Built-in options for low-resource environments.
-- **Keyboard Navigation**: Global, Nautilus, and Flow shortcuts. See **[Keyboard Shortcuts](../user-guide/keyboard-shortcuts.md)**.
+- The theme follows the system's light or dark mode.
+- [Settings](../user-guide/settings.md) covers **Preferences** (`Ctrl + ,`) and **Rclone Flags** (`Ctrl + .`), the global options for mounts, VFS and transfers. Saved option sets are in [Template Management](../user-guide/template-management.md).
+- [Keyboard Shortcuts](../user-guide/keyboard-shortcuts.md) lists the shortcuts of the main window, the File Browser and Flow.
 
 ### System Tray & Window Management
 
-RClone Manager is designed to run seamlessly in the background:
-
-- **Minimize to Tray**: Closing the main window hides the interface to the system tray by default, keeping your mounts, file operations, schedules and file watchers running smoothly in the background.
-- **Memory Optimization Option**: When you enable 'Destroy Window on Close' in the settings (Default enabled after V0.2.0), closing the main window will natively destroy the view to free up RAM. The core app process remains safely running in the background.
-- **Secondary Windows**: Dialogs, file pickers, and other secondary modals are strictly managed by your OS. They are natively destroyed when closed to ensure optimal memory efficiency without impacting background tasks.
+- **Closing the window** keeps the app running in the tray, with its mounts, jobs, schedules and file watchers.
+- **Memory Optimization** (**Preferences › Developer**, on by default) closes the window's interface completely, so it uses no memory until you open it again from the tray.
+- **Dialogs in their own windows**: with **Detached Dialogs** on, dialogs open as separate windows, which are closed completely when you close them.
 
 ### OS Power Inhibitor (Automatic Sleep Prevention)
 
@@ -80,22 +65,24 @@ For complete flag specifications and environment variables, see the **[CLI Refer
 
 ### Example Usage
 
-To initiate a background upload from the command-line or external scripts:
+To upload a file from a script or a file manager's Send To menu:
 
 ```bash
 rclone-manager --send-to-remote "Dropbox:" --send-to-path "Backups" "/local/path/to/backup.tar.gz"
 ```
 
-If another instance of RClone Manager is already running, the parameters will be forwarded to it automatically via single-instance IPC, starting the upload in the background of the running application.
+If RClone Manager is already running, the running app takes the upload.
 
 ### Default Directory Locations
 
-| Platform    | Application Data                         | Cache Location                                                                     |
-| :---------- | :--------------------------------------- | :--------------------------------------------------------------------------------- |
-| **Linux**   | `~/.local/share/rclone-manager/`         | `~/.cache/rclone-manager/`                                                         |
-| **macOS**   | `~/Library/Application Support/...`      | `~/Library/Caches/...`                                                             |
-| **Windows** | `%APPDATA%\rclone-manager\`              | `%LOCALAPPDATA%\rclone-manager\`                                                   |
-| **Android** | `/data/user/0/com.rclone.manager/files/` | `/data/user/0/com.rclone.manager/cache/` (resources copied to `/cache/resources/`) |
+| Platform    | Application data                                    | Cache                                    | Logs                                      |
+| :---------- | :-------------------------------------------------- | :--------------------------------------- | :---------------------------------------- |
+| **Linux**   | `~/.local/share/com.rclone.manager/`                | `~/.cache/com.rclone.manager/`           | `~/.cache/com.rclone.manager/logs/`       |
+| **macOS**   | `~/Library/Application Support/com.rclone.manager/` | `~/Library/Caches/com.rclone.manager/`   | `~/Library/Logs/com.rclone.manager/`      |
+| **Windows** | `%APPDATA%\com.rclone.manager\`                     | `%LOCALAPPDATA%\com.rclone.manager\`     | `%LOCALAPPDATA%\com.rclone.manager\logs\` |
+| **Android** | `/data/user/0/com.rclone.manager/files/`            | `/data/user/0/com.rclone.manager/cache/` |                                           |
+
+The portable app, the Flatpak and a custom `--data-dir` use other folders. `rclone-manager --print-paths` prints the folders an installation uses and exits.
 
 > [!NOTE]
 > **Precedence Logic**  
@@ -105,9 +92,8 @@ If another instance of RClone Manager is already running, the parameters will be
 
 ## [[icon:security.primary]] Security & Backup
 
-- **Keyring Storage**: Master passwords are stored securely in your system's native keychain.
-- **Encrypted Exports**: Configuration backups can be encrypted with a custom password.
-- **Rebuilt Backup System**: As of v0.1.7, the backup system was completely rebuilt for better reliability.
+- **Keychain**: the password of an encrypted `rclone.conf` is stored in the system keychain.
+- **Encrypted exports**: a backup can be encrypted with a password of its own.
 
 ---
 

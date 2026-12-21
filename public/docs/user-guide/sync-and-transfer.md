@@ -14,7 +14,7 @@ The **Operations** tab of a remote is where you run file transfers against it: S
 | **Bisync**      | Two-way sync between two paths: changes on either side are applied to the other.                         |
 | **Check**       | Compares source and destination (sizes and hashes) without changing anything.                            |
 | **Crypt Check** | Like Check, for a `crypt` remote against its unencrypted source.                                         |
-| **Delete**      | Deletes the files in a path (respecting your filters).                                                   |
+| **Delete**      | Deletes files, empty folders or a whole folder in a path. See [Delete modes](#delete-modes).             |
 | **Copy URL**    | Downloads one or more URLs straight into the remote.                                                     |
 | **Archive**     | Creates an archive of a path.                                                                            |
 
@@ -32,7 +32,7 @@ The **Operations** tab of a remote is where you run file transfers against it: S
 2. Pick the operation in **Operation Mode**.
 3. Use **Add Profile** (or edit the existing **Default** profile). The remote configuration opens on that operation's step.
 4. Fill in the paths:
-   - **Source Paths**: one or more folders. Use **Add Source** for more than one; with several sources, rclone checks each of them against the destination.
+   - **Source Paths**: one or more folders. Use **Add Source** for more than one; see [Several sources](#several-sources).
    - **Destination Path**: a path on this remote, a local folder, or a path on one of your **Other Remotes**.
    - Paths support [Dynamic Paths & Macros](dynamic-paths.md), such as `Backups/$(date)`.
 5. Adjust the rclone options if needed (transfers, checkers, Dry Run, and so on), and optionally link the shared **Filter**, **Backend** or **Runtime Remote** profiles under **Advanced Profiles** (see [Filters & File Monitoring](filters-and-monitoring.md) and [Template Management](template-management.md)).
@@ -40,6 +40,55 @@ The **Operations** tab of a remote is where you run file transfers against it: S
 7. Save. The profile appears in the **Profiles** list of the Operations tab.
 
 Profiles can be renamed, duplicated and deleted from the same profile menu. A profile that is in use by a running job cannot be deleted until the job stops.
+
+---
+
+## [[icon:merge.primary]] Several sources
+
+A Sync, Copy or Move profile can have more than one source path. The dialog shows what that means for the operation you chose:
+
+- **Sync** treats the sources as one folder: the destination keeps every file that is in at least one of them. If the same path is in more than one source, the file from the first source in the list is used (with **Fast List** on, this is not guaranteed). Server-side copy is not used, even when a source and the destination are on the same remote.
+- **Copy** copies the sources one after another, starting with the last one in the list, so for a path that is in several sources the file from the first source ends up in the destination. If a source fails, the sources still waiting are not copied.
+- **Move** works like Copy and deletes the other versions of a path that is in several sources; set **Backup Dir** to keep them.
+
+No source may overlap the destination: neither can be inside the other. When a file watcher starts a Sync with several sources, every change syncs all sources in full, so **Sync only changed subdirectories** does not apply.
+
+---
+
+## [[icon:delete_sweep.primary]] Delete modes
+
+A Delete profile, a Quick Run or a workflow step deletes in one of four modes:
+
+| Mode                               | What it removes                                                                                 | Filters                 |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------- | :---------------------- |
+| **Delete files** (default)         | The files that match the filters. The folders stay.                                             | Apply                   |
+| **Delete files and empty folders** | The files that match the filters, then every folder left empty. The chosen folder itself stays. | Apply to the files only |
+| **Remove empty folders**           | The folders that hold no files. No file is touched, and the chosen folder itself stays.         | Ignored                 |
+| **Purge**                          | The folder itself with everything in it, also the files the filters exclude.                    | Ignored                 |
+
+With **Delete files and empty folders**, a folder that a filter rule excludes is removed too if it is empty. A dry run lists only the folders that are empty already, because no file is deleted.
+
+> [!WARNING]
+> **Purge** cannot be limited by filters. Run it once with **Dry Run** first.
+
+---
+
+## [[icon:window.primary]] Windows: snapshots and Sync before sign-in
+
+### Read from a Windows snapshot (VSS)
+
+On Windows, a Sync or Copy profile that uses the local Rclone engine can read its local sources from a Volume Shadow Copy: **Read from a Windows snapshot (VSS)**. Files that another program keeps open or locked are copied as they were at one moment. If the snapshot cannot be created, the job stops; it never falls back to the live files. Unsaved data in open applications is not in the snapshot.
+
+The destination must be on a fixed local drive; network and cloud destinations are not available with VSS. The first time, select **Enable VSS helper** and confirm the administrator prompt. The helper only creates and removes its own snapshots. For the server, an administrator sets up the helper for the account that runs it: see the [VSS helper guide](https://github.com/Zarestia-Dev/rclone-manager/blob/master/backend/core/resources/vss/README.md).
+
+### Sync before Windows sign-in
+
+A saved one-way Sync profile on a Windows x64 computer can run at boot, before anyone signs in, through a scheduled task: open the profile and choose **Set up boot Sync**. The task uses a separate encrypted Rclone config with only the remotes this profile needs, because it runs while the app's vault is locked. An administrator imports the task in Task Scheduler.
+
+> [!IMPORTANT]
+> Read the [boot Sync guide](https://github.com/Zarestia-Dev/rclone-manager/blob/master/backend/core/resources/windows-boot-sync.md) before you set it up. A remote name in the separate config can point to other storage than the same name in your main config, and Sync deletes files at the destination.
+
+The boot task takes one source and named remotes only; it refuses VSS, run-time macros and options it cannot pass on exactly.
 
 ---
 

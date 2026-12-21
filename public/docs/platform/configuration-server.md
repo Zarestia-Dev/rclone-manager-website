@@ -115,13 +115,13 @@ The repository’s `docker-compose.yml` provides one service with commented opti
 
 ### [[icon:folder.accent]] Volumes
 
-| Volume            | Container Path | Description                                              |
-| :---------------- | :------------- | :------------------------------------------------------- |
-| **rclone-data**   | `/data`        | Persistent app data and runtime-downloaded rclone binary |
-| **rclone-config** | `/config`      | Rclone configuration (`rclone.conf`)                     |
-| **Certs**         | `/app/certs`   | _(Optional)_ Read-only mount point for TLS certificates  |
+| Volume            | Container Path | Description                                                  |
+| :---------------- | :------------- | :----------------------------------------------------------- |
+| **rclone-data**   | `/data`        | App data, logs, caches and an rclone you update from the app |
+| **rclone-config** | `/config`      | Rclone configuration (`rclone.conf`)                         |
+| **Certs**         | `/app/certs`   | _(Optional)_ Read-only mount point for TLS certificates      |
 
-The image sets `RCLONE_MANAGER_DATA_DIR=/data`, `RCLONE_MANAGER_LOG_DIR=/data/logs`, `RCLONE_MANAGER_CACHE_DIR=/data/cache` and `RCLONE_MANAGER_INSTALLATION_TYPE=docker`. A container never replaces its own executable: to update, pull the new image and re-create the container (see [Updates](../getting-started/updates.md)).
+The image sets `RCLONE_MANAGER_DATA_DIR=/data`, `RCLONE_MANAGER_LOG_DIR=/data/logs`, `RCLONE_MANAGER_CACHE_DIR=/data/cache`, `XDG_CACHE_HOME=/data/cache` (Rclone's own cache) and `RCLONE_MANAGER_INSTALLATION_TYPE=docker`. A container never replaces its own executable: to update, pull the new image and re-create the container (see [Updates](../getting-started/updates.md)).
 
 ### [[icon:favorite.accent]] Healthcheck
 
@@ -195,7 +195,23 @@ When mounting cloud remotes inside the Docker container:
 
 ### [[icon:downloading.accent]] Rclone Binary
 
-The rclone binary is **not included** in the Docker image. On first startup, the entrypoint script automatically downloads the latest rclone release to the `/data/rclone-bin/` directory on your persistent volume. Updates to rclone can be done through the application's UI without rebuilding the image.
+The image includes the latest rclone release at the time it was built (`/usr/local/bin/rclone`), checked against rclone's published SHA256 sums. You can update rclone from the app; the new version is kept on the `/data` volume, so it survives a re-created container.
+
+### [[icon:home.accent]] Your Files as Home
+
+The File Browser opens `$HOME` as **Home**, which is the empty `/home/rclone-manager` inside the container. To open your own files instead, mount them and set `HOME` to a folder inside the mount:
+
+```yaml
+volumes:
+  - /srv/files:/srv/files
+environment:
+  - HOME=/srv/files
+```
+
+> [!WARNING]
+> Do not mount your files at `/home/rclone-manager`. Whenever that folder's owner differs from `PUID:PGID`, the container changes the owner of everything in it at start, which takes long on a large share and can break other programs' access to it.
+
+Setting `HOME` puts nothing into that folder: Rclone's cache stays in `/data/cache` and the settings in `/config` and `/data`. An older container kept Rclone's cache in `/home/rclone-manager/.cache/rclone`; it is moved to `/data/cache` on the first start.
 
 ### Authentication and TLS in Compose
 

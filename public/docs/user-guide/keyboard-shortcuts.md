@@ -1,100 +1,99 @@
-# [[icon:keyboard.primary]] Centralized Keyboard Shortcuts
+# [[icon:keyboard.primary]] Keyboard Shortcuts
 
-RClone Manager features a comprehensive, centralized keyboard shortcut engine across the desktop and web server interfaces. With context-aware shortcut handling, you can control application navigation, remote management, dual-pane file operations in Nautilus, and visual workflow canvas tasks without touching your mouse.
+The shortcuts work in the desktop app and in the browser with the server. On macOS, use **`Cmd`** where this page says **`Ctrl`**.
 
-Press **`Ctrl + ?`** (or **`?`**) from anywhere in the application to summon the live interactive **Keyboard Shortcuts** modal.
-
----
+Press **`Ctrl + ?`** anywhere in the app to open **Keyboard Shortcuts**, the list of the shortcuts that work where you are.
 
 <p align="center">
-  <img src="../assets/keyboard-shortcuts.png" alt="Keyboard Shortcuts Modal" />
+  <img src="../assets/keyboard-shortcuts.png" alt="Keyboard Shortcuts dialog" />
 </p>
 
 ---
 
-## [[icon:apps.primary]] Global Application Shortcuts
+## [[icon:apps.primary]] Application
 
-These shortcuts operate globally across all main views (Dashboard, Remote Overview, Mounts, Serves, and Job Watcher).
-
-| Shortcut               | Action                     | Description                                                            |
-| :--------------------- | :------------------------- | :--------------------------------------------------------------------- |
-| **`Ctrl + Q`**         | **Quit Application**       | Gracefully shuts down background operations and exits the application. |
-| **`Ctrl + ?`**         | **Show Shortcuts**         | Opens this interactive keyboard shortcuts cheat sheet.                 |
-| **`Ctrl + ,`**         | **Open Preferences**       | Opens global settings, theme preferences, and system configuration.    |
-| **`Ctrl + .`**         | **Open Flags**             | Opens the Rclone global flags and CLI argument manager.                |
-| **`Ctrl + Alt + R`**   | **RC Console**             | Opens the console for running any rclone remote-control call.          |
-| **`Ctrl + Alt + V`**   | **Open Vault**             | Opens the configuration vault dialog.                                  |
-| **`Ctrl + Alt + A`**   | **Alerts & Notifications** | Opens the Alert Rules and Notification Channels dashboard.             |
-| **`Ctrl + Shift + M`** | **Force Check Mounts**     | Refreshes and validates active mount points and VFS states.            |
-| **`Ctrl + Shift + S`** | **Force Check Serves**     | Refreshes active WebDAV, SFTP, HTTP, and FTP server instances.         |
-| **`Ctrl + N`**         | **New Remote (Detailed)**  | Launches the comprehensive Detailed Remote creation modal.             |
-| **`Ctrl + R`**         | **New Remote (Quick)**     | Launches the streamlined Quick Remote creation wizard.                 |
-| **`Ctrl + I`**         | **Import Configuration**   | Opens the configuration import and restore modal.                      |
-| **`Ctrl + E`**         | **Export Configuration**   | Opens the configuration backup and export modal.                       |
-| **`Ctrl + B`**         | **Toggle File Browser**    | Opens or switches focus to the built-in Nautilus file explorer.        |
-| **`Ctrl + Alt + F`**   | **Toggle Flow Workspace**  | Opens the Visual Workflow and Quick Runs automation canvas.            |
-| **`Escape`**           | **Close Dialog / Modal**   | Closes the currently focused dialog, modal, or overlay.                |
-
----
-
-## [[icon:folder_open.primary]] Nautilus File Browser Shortcuts
-
-When working inside the built-in **Nautilus** dual-pane file explorer, the following shortcuts enable rapid cloud file management:
-
-### Navigation & Tabs
-
-| Shortcut                         | Action              | Description                                                            |
-| :------------------------------- | :------------------ | :--------------------------------------------------------------------- |
-| **`Enter`**                      | **Open Item**       | Opens the selected folder or opens file in the integrated File Viewer. |
-| **`Backspace`** / **`Alt + Up`** | **Go Up**           | Navigates to the parent directory.                                     |
-| **`Alt + Left`**                 | **History Back**    | Navigates to the previous visited folder in history.                   |
-| **`Alt + Right`**                | **History Forward** | Navigates forward in folder navigation history.                        |
-| **`Ctrl + L`**                   | **Focus Path Bar**  | Focuses the path breadcrumb bar for direct path entry.                 |
-| **`Ctrl + T`**                   | **New Tab**         | Opens a new browsing tab in the active pane.                           |
-| **`Ctrl + W`**                   | **Close Tab**       | Closes the currently active tab.                                       |
-| **`Ctrl + Tab`**                 | **Next Tab**        | Switches to the next tab on the right.                                 |
-| **`Ctrl + Shift + Tab`**         | **Previous Tab**    | Switches to the previous tab on the left.                              |
-| **`Ctrl + Shift + T`**           | **Duplicate Tab**   | Clones the current tab and remote path into a new tab.                 |
-
-### Dual-Pane Management
-
-| Shortcut       | Action                 | Description                                                    |
-| :------------- | :--------------------- | :------------------------------------------------------------- |
-| **`Ctrl + /`** | **Toggle Split View**  | Toggles dual-pane split view for side-by-side remote browsing. |
-| **`Ctrl + I`** | **Switch Active Pane** | Switches focus between the left and right file browsing panes. |
-
-### File Operations & Clipboard
-
-| Shortcut                  | Action                | Description                                                          |
-| :------------------------ | :-------------------- | :------------------------------------------------------------------- |
-| **`Ctrl + C`**            | **Copy**              | Copies selected files or folders to the virtual clipboard.           |
-| **`Ctrl + X`**            | **Cut**               | Cuts selected files or folders for moving.                           |
-| **`Ctrl + V`**            | **Paste**             | Pastes files from clipboard into the destination directory.          |
-| **`Delete`**              | **Delete**            | Deletes or trashes the selected files or directories.                |
-| **`Ctrl + A`**            | **Select All**        | Selects all items in the active directory view.                      |
-| **`Ctrl + Shift + N`**    | **New Folder**        | Creates a new directory in the active path.                          |
-| **`Ctrl + F`**            | **Search**            | Toggles live file search filtering in the current folder.            |
-| **`Ctrl + H`**            | **Show Hidden Files** | Toggles visibility of hidden and dotfiles (`.*`).                    |
-| **`Alt + Enter`**         | **Properties**        | Opens the detailed metadata and properties dialog for selected item. |
-| **`F5`** / **`Ctrl + R`** | **Refresh**           | Reloads the remote directory listing from Rclone API.                |
-| **`Escape`**              | **Close Browser**     | Closes the Nautilus file browser window.                             |
+| Shortcut               | Action                         | What it does                                                  |
+| :--------------------- | :----------------------------- | :------------------------------------------------------------ |
+| **`Ctrl + Q`**         | **Quit Application**           | Quits the app.                                                |
+| **`Ctrl + ?`**         | **Show Keyboard Shortcuts**    | Opens the list of shortcuts.                                  |
+| **`Ctrl + ,`**         | **Open Preferences**           | Opens [Preferences](settings.md).                             |
+| **`Ctrl + .`**         | **Open Rclone Flags**          | Opens the [Rclone Flags](settings.md#rclone-flags) window.    |
+| **`Ctrl + Alt + R`**   | **Open RC Console**            | Opens the console for running any rclone remote-control call. |
+| **`Ctrl + Alt + M`**   | **Template Manager**           | Opens the manager for saved option templates.                 |
+| **`Ctrl + Alt + V`**   | **Open Vault**                 | Opens the vault.                                              |
+| **`Ctrl + Alt + A`**   | **Alerts**                     | Opens alert rules and notification channels.                  |
+| **`Ctrl + Alt + C`**   | **rclone config file**         | Opens the [config file editor](config-file-editor.md).        |
+| **`Ctrl + Alt + F`**   | **Toggle Flow Workspace**      | Opens or closes Flow (workflows and quick runs).              |
+| **`Ctrl + Shift + M`** | **Force Check Mounts**         | Checks again which mounts are active.                         |
+| **`Ctrl + Shift + S`** | **Force Check Served Remotes** | Checks again which serves are running.                        |
+| **`Ctrl + N`**         | **Add New Remote**             | Opens the dialog for adding a remote.                         |
+| **`Ctrl + I`**         | **Load Configuration**         | Opens the import dialog for a backup.                         |
+| **`Ctrl + E`**         | **Export Configuration**       | Opens the export dialog.                                      |
+| **`Ctrl + B`**         | **Toggle File Browser**        | Opens or closes the [File Browser](file-browser.md).          |
+| **`Escape`**           | **Close Dialog**               | Closes the open dialog.                                       |
 
 ---
 
-## [[icon:account_tree.primary]] Visual Workflow Canvas Shortcuts
+## [[icon:folder_open.primary]] File Browser
 
-When working in the visual **Flow** automation workspace:
+These shortcuts work in the [File Browser](file-browser.md) while no text field has focus.
 
-| Shortcut                       | Action               | Description                                                           |
-| :----------------------------- | :------------------- | :-------------------------------------------------------------------- |
-| **`Ctrl + S`**                 | **Save Workflow**    | Persists current canvas nodes, triggers, tasks, and connection wires. |
-| **`Delete`** / **`Backspace`** | **Delete Selection** | Removes the currently selected node(s) or connection wire(s).         |
-| **`Escape`**                   | **Close Flow**       | Exits the flow overlay and returns to the main dashboard.             |
+### Navigation and tabs
+
+| Shortcut                         | Action                 | What it does                                          |
+| :------------------------------- | :--------------------- | :---------------------------------------------------- |
+| **`Enter`**                      | **Open**               | Opens the selected folder, or the file in the viewer. |
+| **`Ctrl + Enter`**               | **Open in New Tab**    | Opens the selected folder in a new tab.               |
+| **`Shift + Enter`**              | **Open in New Window** | Opens the selected folder in a new window.            |
+| **`Backspace`** / **`Alt + Up`** | **Go Up**              | Opens the parent folder.                              |
+| **`Alt + Left`**                 | **Back**               | Goes back in the folder history.                      |
+| **`Alt + Right`**                | **Forward**            | Goes forward in the folder history.                   |
+| **`Ctrl + L`**                   | **Focus Path Bar**     | Lets you type a path.                                 |
+| **`Ctrl + T`**                   | **New Tab**            | Opens a new tab.                                      |
+| **`Ctrl + W`**                   | **Close Tab**          | Closes the current tab.                               |
+| **`Ctrl + Tab`**                 | **Next Tab**           | Switches to the tab on the right.                     |
+| **`Ctrl + Shift + Tab`**         | **Previous Tab**       | Switches to the tab on the left.                      |
+| **`Ctrl + Shift + Left`**        | **Move Tab Left**      | Moves the current tab one place to the left.          |
+| **`Ctrl + Shift + Right`**       | **Move Tab Right**     | Moves the current tab one place to the right.         |
+| **`Ctrl + Shift + T`**           | **Duplicate Tab**      | Opens the current folder in a new tab.                |
+| **`Ctrl + /`**                   | **Toggle Split View**  | Shows two folders side by side.                       |
+| **`Ctrl + I`**                   | **Switch Pane**        | In split view, moves to the other side and its files. |
+
+### Files
+
+| Shortcut                                | Action                | What it does                                                                                    |
+| :-------------------------------------- | :-------------------- | :---------------------------------------------------------------------------------------------- |
+| **Arrow keys**                          | **Move**              | Moves through the files. **`Shift`** extends the selection, **`Ctrl`** moves without selecting. |
+| **`Home`** / **`End`**                  | **First / Last**      | Moves to the first or the last item.                                                            |
+| **`Ctrl + A`**                          | **Select All**        | Selects every item in the folder.                                                               |
+| **`Ctrl + C`**                          | **Copy**              | Copies the selection.                                                                           |
+| **`Ctrl + X`**                          | **Cut**               | Cuts the selection, to move it.                                                                 |
+| **`Ctrl + V`**                          | **Paste**             | Copies or moves what you copied or cut into this folder.                                        |
+| **`Ctrl + Z`**                          | **Undo**              | Undoes the last copy or move.                                                                   |
+| **`Ctrl + Shift + Z`** / **`Ctrl + Y`** | **Redo**              | Does it again.                                                                                  |
+| **`F2`**                                | **Rename**            | Renames the selected item.                                                                      |
+| **`Delete`**                            | **Delete**            | Deletes the selection, after you confirm.                                                       |
+| **`Ctrl + Shift + N`**                  | **New Folder**        | Creates a folder here.                                                                          |
+| **`Ctrl + F`**                          | **Search**            | Filters the folder by name.                                                                     |
+| **`Ctrl + H`**                          | **Show Hidden Files** | Shows or hides names that start with a dot.                                                     |
+| **`Alt + Enter`**                       | **Properties**        | Opens the properties of the selection.                                                          |
+| **`F5`** / **`Ctrl + R`**               | **Reload**            | Lists the folder again.                                                                         |
+| **`Escape`**                            | **Cancel**            | Closes the search, or clears the selection, or else the clipboard.                              |
 
 ---
 
-### Related Documentation
+## [[icon:account_tree.primary]] Flow
 
+| Shortcut                       | Action              | What it does                                |
+| :----------------------------- | :------------------ | :------------------------------------------ |
+| **`Ctrl + S`**                 | **Save Workflow**   | Saves the workflow.                         |
+| **`Delete`** / **`Backspace`** | **Delete Selected** | Removes the selected nodes and connections. |
+| **`Escape`**                   | **Close**           | Closes Flow.                                |
+
+---
+
+### Related documentation
+
+- [File Browser](file-browser.md)
 - [Visual Workflows](workflows.md)
-- [Nautilus File Browser](remote-management.md#nautilus-file-browser)
-- [Power Management & System Safety](power-management.md)
+- [Settings](settings.md)

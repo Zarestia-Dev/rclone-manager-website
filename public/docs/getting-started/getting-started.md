@@ -17,7 +17,7 @@ Set up RClone Manager, open a storage location and verify that the app can list 
 
 ## 3. Configure a remote
 
-A remote is a named Rclone connection to a storage location. An existing configuration brings its remotes with it. To add one, open **+** and choose **Quick Remote** for a supported provider or **Detailed Remote** to set provider-specific fields. Follow the provider's sign-in or credential instructions, then save.
+A remote is a named Rclone connection to a storage location. An existing configuration brings its remotes with it. To add one, open **+**, choose **Add New Remote** and pick a provider. Enter a name and the details the provider asks for, select **Create**, then follow the provider's sign-in steps if it has them.
 
 Open the application menu and choose **File Browser**. Select the remote from the sidebar and confirm that you can open a folder. See [Remote management](../user-guide/remote-management.md) for OAuth, editing and the File Browser.
 

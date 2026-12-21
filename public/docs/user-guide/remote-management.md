@@ -2,261 +2,158 @@
 
 A remote is a named Rclone connection. It can point to an account, a server or a local storage location.
 
-- [Create a quick remote](#2-the-quick-remote-modal) for common providers.
-- [Create a detailed remote](#3-the-detailed-remote-add-modal) to choose provider options.
-- [Edit a remote](#4-editing-a-remote) or [browse its files](#nautilus-file-browser).
+- [Add a remote](#1-add-a-remote) with a sign-in or with its connection details.
+- [Sign in](#2-sign-in) and [answer provider questions](#3-answer-provider-questions) when the provider asks for them.
+- [Import a remote](#15-import-from-rcloneconf) from a section of an `rclone.conf` file.
+- [Edit a remote](#4-edit-a-remote), choose its [quick actions](#5-quick-actions) and [encrypt the config file](#7-encrypt-the-config-file).
+- Browse its files in the [File Browser](file-browser.md).
 
-## 1. Initiating the Process
-
-<p align="center">
-<img width="982" height="674" alt="New Remote UI" src="https://github.com/user-attachments/assets/8bb35a82-1a14-4e12-bc65-ce4ca6e4f41c" />
-</p>
-
-Open **+** in the top-left corner. Choose **Quick Remote** for common providers or **Detailed Remote** to enter connection details manually.
-
----
-
-## 2. The Quick Remote Modal
+## 1. Add a remote
 
 <p align="center">
-<img width="982" height="674" alt="Quick Remote Modal" src="https://github.com/user-attachments/assets/0b5c5cf5-a153-4733-8a2f-d1aa07f3bf95" />
+<img width="240" alt="The + menu with Add New Remote and Wizard" src="../assets/add-remote-menu.webp" />
 </p>
 
-Use **Quick Remote** for supported providers such as Google Drive or Dropbox.
+Open **+** in the top-left corner and choose **Add New Remote**, or press **`Ctrl + N`**. **Wizard** opens **What do you want to do?**, which asks what you want to do with a remote in your own words and sets up the operation for you.
 
-Choose your provider in **Remote type** and enter a name you will recognize in the sidebar.
-
-> **Note:** Providers that request additional choices may need [interactive configuration](#35-using-the-interactive-configuration).
-
-### 2.1 Finalizing the Remote
+### 1.1 Choose a provider
 
 <p align="center">
-<img width="682" height="802" alt="Final Config" src="https://github.com/user-attachments/assets/40a5a542-5261-4a41-b279-2c9fea791c27" />
+<img width="608" alt="Provider list with Google Drive, Microsoft OneDrive, Dropbox, Local Disk and Other connections" src="../assets/add-remote-picker.webp" />
 </p>
 
-Once your identification details are set, press the **"Create Remote +"** button. For providers like Google Drive or OneDrive, an OAuth sequence will begin.
+The list starts with the most common providers. Choose **Other connections** for every other type, such as S3, SFTP or WebDAV, or type the name of a service or protocol in the search field. **Import from rclone.conf** fills in the form from a remote you already have in another `rclone.conf` file.
+
+### 1.2 Providers with a web sign-in
 
 <p align="center">
-<img width="682" height="802" alt="OAuth Sequence" src="https://github.com/user-attachments/assets/71d27941-e868-44d4-80ad-aa9a1bbedfd5" />
+<img width="608" alt="Google Drive remote with a name, the shared client ID warning and Create" src="../assets/add-remote-google-drive.webp" />
 </p>
 
-RClone Manager utilizes native Rclone OAuth endpoints (`rclone v1.75+`). If you hit "Cancel," your other running operations will remain completely undisturbed. Your default browser will open a login page; once you authorize it, the modal will close, and your new remote will manifest in the list. Native OAuth integration works smoothly across local desktop engines and remote Rclone server instances.
+Google Drive, OneDrive, Dropbox and other providers that sign in through a web page need only a **Remote Name**. You sign in after you select **Create**. **Connection options** holds the provider's other fields.
+
+When a provider would use the client ID that all Rclone users share, the dialog warns that the provider limits its request rate. Select **Add client ID** to enter your own; **How to create your own client ID** opens the provider's guide.
+
+The header shows the provider's Rclone support tier, which rates how well Rclone supports the provider, not your storage plan. Select **i** for the provider's features and hashes, and **Change** to choose another provider.
+
+### 1.3 Providers with connection details
 
 <p align="center">
-<img width="800" height="630" alt="Success UI" src="https://github.com/user-attachments/assets/09d2ec04-239c-4083-a63c-a6522440d409" />
+<img width="608" alt="SFTP remote with Host, User, Port and Pass fields" src="../assets/add-remote-sftp.webp" />
 </p>
 
-Check that the new remote appears in the sidebar and opens in File Browser.
-
----
-
-## 3. The Detailed Remote Add Modal
-
-Use **Detailed Remote** to choose provider-specific fields and advanced options.
-
-Access the modal via the **"+"** icon in the top left, and select **"Detailed Remote"**.
-
-<p align="center">
-<img width="800" height="630" alt="Detailed UI" src="https://github.com/user-attachments/assets/1eea1a40-9787-4037-becb-70467a93ac1c" />
-</p>
-
-The example below shows a **Mega** remote.
-
-<p align="center">
-<img width="682" height="802" alt="Mega Selection" src="https://github.com/user-attachments/assets/8b73a048-fc4d-4a74-897f-5155b019b061" />
-</p>
-
-For Mega, enter the credentials requested by the form.
-
-Expand the advanced fields only when your provider or setup calls for them.
-
-<p align="center">
-<img width="682" height="802" alt="Advanced Fields" src="https://github.com/user-attachments/assets/18a2ebad-e74a-4ff2-90d3-5dac7deb7b85" />
-</p>
+Other providers show their fields right away. Required fields are marked with an asterisk, **Details** shows Rclone's full help for a field, and the reset button next to a changed field restores its default. **Advanced Options** lists the fields most setups do not need. Its gear button shows the options for how Rclone creates the remote, such as whether passwords are obscured, and the **`<>`** button switches to editing the configuration as JSON.
 
 > [!IMPORTANT]
-> **A Note on Security:** If "Restrict Values" is enabled in your settings (and it is, by default), you cannot copy, paste, or cut password inputs. You also cannot see them. This is for your own protection. I strongly recommend leaving this enabled, especially if you are operating in a headless environment.
+> Passwords are always hidden. While **Restrict Values** is enabled in your settings (it is by default), the fields Rclone marks as sensitive, such as the host and user of an SFTP server, are hidden too, and their values cannot be copied or cut. Leave it enabled, especially on a server that others can reach.
 
-**Navigation Tip:** Use the icon bar at the top to skip between the different configuration categories like Mount, Sync, and Advanced settings. Efficiency is key.
+Select **Create** to save the remote. A provider without a web sign-in connects with the details you entered, and the remote appears in the list.
 
-Since Mega is far too proud for browser-based OAuth, saving this remote does not open a web page. Instead, Rclone simply attempts a direct connection. If your manual inputs were correct, the remote is immediately added to your arsenal.
+### 1.4 Configure profiles before saving
 
 <p align="center">
-<img width="800" height="630" alt="Remote Added Success" src="https://github.com/user-attachments/assets/35f8eb0b-d208-4e03-8902-01cd8a6b7b0b" />
+<img width="700" alt="Mount profile of a new remote with source and destination paths" src="../assets/add-remote-profiles.webp" />
 </p>
+
+Select **Configure profiles** to set up mount, sync, copy, move, bisync, serve, check and delete profiles before the remote exists. Choose an operation in the sidebar, or move between them with **Back** and **Next**. **Create** saves the remote with its profiles from any page. You can also add profiles later on the remote's tabs.
+
+### 1.5 Import from rclone.conf
+
+<p align="center">
+<img width="608" alt="Import from rclone.conf with a pasted WebDAV section and Fill in the form" src="../assets/add-remote-import.webp" />
+</p>
+
+Choose **Import from rclone.conf** in the provider list and paste one remote section, from its `[name]` line to the next section. **Fill in the form** opens the provider's form with the name and every value filled in, so you can check them before you select **Create**. Nothing is saved before that. If a remote with that name already exists, choose another name in the form.
+
+To copy a section out of the app, open the [config file editor](config-file-editor.md) and choose **Copy as INI** on the remote.
 
 ---
 
-## 3.5 Using the Interactive Configuration
-
-Let us discuss "Interactive Configuration." This is not your standard "click a button, get a token, and go to sleep" setup. This mimics the native Rclone terminal experience, but elevated with RClone Manager's aesthetic superiority. Let's use OneDrive as our test subject.
+## 2. Sign in
 
 <p align="center">
-<img width="681" height="610" alt="Interactive Setup OneDrive" src="https://github.com/user-attachments/assets/9915773c-7291-418d-9637-b1ecf44f74c2" />
+<img width="608" alt="Sign in to Microsoft OneDrive with the Use a web browser switch" src="../assets/add-remote-sign-in.webp" />
 </p>
 
-It does not matter which modal you initiate this from; the underlying logic remains identical (I am not lazy; it is called consistent UI design). When you start this setup, it will not handle everything automatically. It will interrogate you with a series of questions.
+After **Create**, a provider with a web sign-in asks how you want to sign in. With **Use a web browser** on, **Continue** opens the provider's sign-in page in your default browser. Turn it off if you cannot use a browser on the device running Rclone, such as a server: sign in on another device with a browser, then paste the result into the dialog.
 
-<p align="center">
-<img width="681" height="785" alt="Interactive Prompts 1" src="https://github.com/user-attachments/assets/e84b907c-5f0b-4e0a-8f4a-f69fac1c70b8" />
-</p>
-
-First, it will demand that you open a browser to connect, exactly like the Rclone CLI configuration.
-
-<p align="center">
-<img width="681" height="785" alt="Interactive Prompts 2" src="https://github.com/user-attachments/assets/0114ca95-8b5d-4efc-8363-bb68da83ba5b" />
-</p>
-
-Then, it will ask for configuration specifics, such as your Drive Type, Drive ID, and so forth. Finally, the interrogation ends. Unlike the CLI, this wizard will _not_ pester you with "Do you want to edit advanced configurations?" at the very end. It purely handles the connection setup.
-
-This interactive logic is necessary for providers like OneDrive, which require you to select specific Drive IDs _after_ obtaining the initial web token (unlike Google Drive, which kindly finishes the process immediately).
+When you have authorized the sign-in, the remote appears in the list. **Cancel** stops the sign-in and leaves your running operations alone. Sign-in uses Rclone's own OAuth support (`rclone v1.75+`), on the desktop and with a remote Rclone server alike.
 
 ---
 
-## 4. Editing a Remote
-
-You have successfully added a remote. Adequate progress. But what if you make a mistake, or simply change your mind? RClone Manager graciously allows you to edit your remotes. Even remotes created outside of this application via the command line are supported. We do not discriminate against manually typed configs; we merely pity them.
-
-First, you must locate your remote. If you only have a few, click the remote from the Quick Remote Access menu. If you have hoarded an excessive number of remotes, click the "hamburger" menu icon in the top left (just below the title bar) to open the sidebar. Next to the "Remotes" title, there is a hidden search toggle. Click it, type your query, and marvel at the efficiency of finding things quickly.
+## 3. Answer provider questions
 
 <p align="center">
-<img width="800" height="630" alt="Search Remote" src="https://github.com/user-attachments/assets/f0770f25-44bd-45f2-9f42-3bd62254aaa5" />
+<img width="608" alt="OneDrive question Type of connection for the remote Work" src="../assets/add-remote-question.webp" />
 </p>
 
-Once found, click outside the sidebar to close it and view the remote's details. Here you can monitor your digital footprint: storage space used, active jobs (sync, mount, etc.), and the "Remote Configuration" accordion panel. It is currently collapsed to save screen space and protect you from feeling overwhelmed. Click to expand it.
+Some providers ask more questions while the remote is created, as the Rclone CLI does. OneDrive, for example, asks which kind of drive to use after you sign in, because the drives come from your account. Each question shows the remote's name and provider. Required questions are marked with an asterisk, a changed answer can be reset to Rclone's default, and **Continue** sends the answer. If Rclone rejects an answer, its message appears under the field.
 
-<p align="center">
-<img width="1920" height="1045" alt="Remote Details" src="https://github.com/user-attachments/assets/107e3ad1-3f02-4988-b2a1-42901b6bc571" />
-</p>
-
-Ah, there it is: the **"Edit Configuration"** button. Click it to enter the editing interface.
-
-<p align="center">
-<img width="678" height="803" alt="Edit Configuration" src="https://github.com/user-attachments/assets/3b44242a-1778-431d-b15a-36f03c36dce2" />
-</p>
-
-You might notice this looks exactly like the Detailed Remote Add modal. That is because it is the exact same modal, recycled for your convenience.
-
-However, you will find that the **Remote Name** and **Remote Type** are locked. Those are permanent choices. If you suffer from regret regarding the name, please proceed to the "Clone Remote" feature discussed in Section 6. You can, however, alter all other configurations.
-
-I will leave mine as is, because my initial configuration was flawless. Let us close this modal.
+Unlike the CLI, the dialog does not ask whether you want to edit advanced settings at the end.
 
 ---
 
-## 5. Quick Actions
-
-Back on the remote details page, direct your attention to the icons at the top. They may look like passive status indicators, but they are actually interactive **Quick Actions**.
+## 4. Edit a remote
 
 <p align="center">
-<img width="1199" height="174" alt="Quick Actions Indicators" src="https://github.com/user-attachments/assets/0721de47-56fb-4b53-b70b-f6224898cc74" />
+<img width="800" alt="The page of the remote backup-crypt with quick actions, Disk Usage, Jobs and Remote Configuration" src="../assets/remote-page.webp" />
 </p>
 
-By default, RClone Manager provides "Mount, Sync, and Bisync" as your quick actions. You are allowed a maximum of three. This arbitrary limit exists to maintain UI harmony and prevent you from cluttering the interface.
+Select a remote on the **Home** page, in **Quick Remote Access**, or in the sidebar (**Toggle Sidebar**, top left). With many remotes, use the search button next to the sidebar's **Remotes** heading.
 
-<p align="center">
-<img width="1199" height="174" alt="Quick Actions Selection" src="https://github.com/user-attachments/assets/cc9f8067-a3f8-46aa-9642-02be39d37411" />
-</p>
+The remote's page shows its storage use, its jobs and its **Remote Configuration**. Select the pencil (**Edit Configuration**) to open the same dialog you use to add a remote. The name and the provider cannot change there; to use another name, [clone](#6-other-remote-actions) the remote.
 
-Crucially, selecting these actions here also updates your system tray menu, allowing you to trigger operations without even opening the main application window. Efficiency at its finest.
+When the remote would use the client ID that all Rclone users share, its page shows the same notice as the dialog, with **Add client ID** and the provider's guide.
+
+Remotes created outside the app, with `rclone config` or by hand in `rclone.conf`, can be edited the same way. A remote defined by `RCLONE_CONFIG_<NAME>_…` environment variables is shown and can be used, but not edited, cloned, exported or deleted in the app: change the variables instead.
 
 ---
 
-## 6. Other Remote Actions
+## 5. Quick actions
 
-There are further operations available, tucked away in the vertical three-dot menu in the top right corner.
-
-<p align="center">
-<img width="800" height="630" alt="Three Dot Menu" src="https://github.com/user-attachments/assets/edd155e0-eccd-48c5-bc10-926c27b6f7ea" />
-</p>
-
-Let us review your options:
-
-- **Display on Tray:** By default, new remotes demand attention and appear in your system tray. If you prefer them to suffer in silence out of sight, disable this toggle.
-- **Logs:** Not just any logs, logs filtered _exclusively_ for this remote. Imagine having to sift through hundreds of lines of global application text just to find out why your specific remote failed to sync. Now, you don't have to. You're welcome.
-
-<p align="center">
-<img width="800" height="630" alt="Remote Logs" src="https://github.com/user-attachments/assets/1fb97c6a-89ff-4459-a31e-316b452905e6" />
-</p>
-
-- **Clone Remote:** Remember my earlier lecture about the permanence of Remote Names in Edit Mode? If the regret is truly unbearable, use this option. It duplicates your configuration, allowing you to bestow a new name upon it. You still cannot change the remote _type_, however. We are cloning data, not performing digital alchemy.
-
-<p align="center">
-<img width="683" height="795" alt="Clone Remote" src="https://github.com/user-attachments/assets/5c737cb9-5fbf-456e-ba83-940b37cf4bca" />
-</p>
-
-- **Export Configuration:** You can export the configuration for this _single remote_. This is extremely useful if you need to back up a specific setup or share it with a similarly competent user.
-- **Reset Settings:** This does not destroy your core remote configuration; it merely wipes your customized Mount, Serve, and Sync preferences back to their factory defaults. A clean slate for your operational parameters.
-- **Delete Remote:** The nuclear option. Use it if you must. I will not mourn the deleted data, but you might.
+The buttons under the remote's name (**Mount**, **Sync** and **Bisync** by default) start the remote's operations with one click. Select the gear (**Configure Quick Actions**) to star up to three actions and drag them into order. The same actions appear on the remote's card on the **Home** page and in the tray menu.
 
 ---
 
-## 7. Securing Your Configuration (Encryption)
+## 6. Other remote actions
 
-So, we have our access tokens. We can access our data, including those beautiful school notes you swore you'd read but never did. However, there is a vulnerability. By default, Rclone stores your configuration file as **plain text**. Terrifying, isn't it? Anyone with access to your computer could simply open the file and read your secrets.
+**More Actions** (⋮, top right of the remote's page) holds:
 
-But fear not. RClone Manager allows us to encrypt the configuration file, rendering it useless to prying eyes.
-
-### 7.1 Accessing the Backend Manager
-
-First, return to the main **Home** page. Look for the icon in the top left, right next to the "Add Remote" button. It resembles the Rclone logo, but with a filled circle. Click it.
-
-<p align="center">
-<img width="800" height="630" alt="Home Button" src="https://github.com/user-attachments/assets/7f5ddb3c-8692-44f1-a7e2-7d112c35ff21" />
-</p>
-
-You will see a green dot on the app logo and the text **"Local"**. Click this text. Ta-da!
-
-<p align="center">
-<img width="681" height="610" alt="Backend Selector" src="https://github.com/user-attachments/assets/1df20bea-59d6-41cd-9612-a639feff6e84" />
-</p>
-
-_Side Note:_ You can technically access other Rclone instances on your NAS, your Mother’s PC, or some other remote device via this menu. However, for now, we must focus on securing your **Local** environment.
-
-### 7.2 Editing the Local Backend
-
-Locate the **Pencil Icon** next to the "Local" entry. This allows us to edit the backend configuration.
-
-> **Note:** Rclone does not support editing or encrypting _remote_ backend configurations through this specific interface. Stick to the local one for now.
-
-**Useful Tip:** If you are curious about where this configuration file actually lives on your hard drive, hover your mouse over the green file icon at the start of the input field. The path will reveal itself.
-
-<p align="center">
-<img width="679" height="612" alt="Config Path Hover" src="https://github.com/user-attachments/assets/c2616fcf-c412-4341-8063-d2c09ff2f4e8" />
-</p>
-
-### 7.3 Enabling Encryption
-
-Now, navigate to the **Security** tab in the modal. If you haven't touched this before, the status will likely read "Not Encrypted." Let’s fix that immediately.
-
-<p align="center">
-<img width="680" height="801" alt="Security Tab" src="https://github.com/user-attachments/assets/f4df1115-e167-43d9-b814-0a27ce83aff1" />
-</p>
-
-Ah, much better.
-
-You will notice a checkbox indicating **"Password stored in keyring"**. This is a crucial feature. It means your encryption password is saved securely in your Operating System's native password manager (e.g., GNOME Keyring, Windows Credential Manager, macOS Keychain), rather than in some flimsy JSON file that anyone can read.
-
-From this tab, you can also:
-
-- **Change the Password:** If you feel your current password has been compromised.
-- **Remove Encryption:** If you decide you enjoy living dangerously (not recommended).
-
-Your configuration is now encrypted. You may proceed with your digital life, secure in the knowledge that your school notes are safe from everyone including, most likely, yourself.
+- **Show in Tray Menu**: list the remote in the tray menu. Shown only where the tray is available.
+- **About Remote**: details of the remote and its provider.
+- **Empty Trash**: empty the provider's trash. Shown only for providers that have one.
+- **View Logs**: the log lines of this remote only.
+- **Inspect in RC Console**: open the RC console with this remote filled in.
+- **Clone Remote**: copy the remote under a new name. The provider cannot change.
+- **Export Configuration**: open the export dialog for this remote.
+- **Reset Settings**: reset the remote's mount, sync, serve and other profiles in the app. The remote's Rclone configuration is kept.
+- **Delete Remote**: remove the remote from `rclone.conf`. Before you confirm, the dialog lists the mounts, serves and jobs it stops, and the remote's saved profiles, quick runs and automations. Workflows that use it are kept and may need changes. The files on the remote are not touched.
 
 ---
 
-## Nautilus File Browser
+## 7. Encrypt the config file
 
-Open the application menu and choose **File Browser**. In the sidebar, select a remote and open a folder. Use the file context menu for actions such as copying, moving, renaming or downloading.
+By default Rclone keeps `rclone.conf`, with its tokens and passwords, as plain text. Rclone can encrypt it with a password.
 
-On Server, the **Local** area refers to the host filesystem available to the server process. With Docker, this includes directories mounted into the container. Use File Browser’s upload action to send a file from your browser device.
+1. On the **Home** page, select **RClone Manager** (the logo with the backend's name) to open **Backend Management**.
+2. Select **Edit Backend** on **Local**, then open the **Security** tab.
+3. Enter a password twice and select **Enable Encryption**.
 
-![Nautilus file browser showing the Projects remote and its folders and files](../assets/nautilus.png)
+The password is stored in your system's keychain (Secret Service such as GNOME Keyring or KWallet, Windows Credential Manager, macOS Keychain), so the app can unlock the file when it starts. The **Security** tab also changes the password and removes the encryption.
+
+> [!WARNING]
+> Rclone cannot decrypt the file without the password. Keep a copy of it somewhere else than this computer.
+
+For a backend on another device, the **Security** tab stores the password of that device's config file and shows whether it opens the file. Encrypt that file on the device itself.
+
+The config file editor (**Edit the rclone config file** in **Backend Management**) works on an encrypted file too. See [Config File Editor](config-file-editor.md).
+
+---
 
 ## Related documentation
 
-Now that your remote is securely established, you may want to learn how to actually use it.
-
+- [File Browser](file-browser.md)
+- [Config File Editor](config-file-editor.md)
 - [Sync & Transfer Jobs](sync-and-transfer.md)
 - [Scheduler & Automations](scheduler.md)
 - [Visual Workflows](workflows.md)

@@ -16,7 +16,7 @@ The Android version of RClone Manager brings powerful cloud storage management d
 
 > [!TIP]
 > **Android Beta APK Downloads:**
-> Architecture-separated APK packages (**arm64-v8a**, **armeabi-v7a**, **x86_64**, **x86**) are available on the [GitHub Releases Page](https://github.com/Zarestia-Dev/rclone-manager/releases/latest).
+> Architecture-separated APK packages (**arm64-v8a**, **armeabi-v7a**, **x86_64**, **x86**) are on the [Downloads](/downloads) page under **Desktop**.
 
 ---
 
@@ -32,6 +32,14 @@ The Android version of RClone Manager brings powerful cloud storage management d
 
 - **File Transfers**: Sync, Copy, and Move operations run natively in the background.
 - **Server Exposure (Serve)**: Exposing remotes via **WebDAV**, **SFTP**, **FTP**, and **HTTP** works completely. You can run local servers inside the app to stream or share files.
+
+### File Browser
+
+- **Selecting several items**: a long press starts a selection, a tap adds or removes an item, and a long press on another item selects everything between the two. The top bar shows the selection with **Select All**; the bottom bar offers Copy, Cut, Delete and **More Actions**. See [File Browser](../user-guide/file-browser.md).
+
+### Rclone Config File
+
+The app keeps its own `rclone.conf` by default. To use another file, open **Backend Management** (select **RClone Manager** on the **Home** page), choose **Edit Backend** on **Local** and set **Config Path**. You can edit the file in the app with the [config file editor](../user-guide/config-file-editor.md).
 
 ### System Sharing & Android Integration
 

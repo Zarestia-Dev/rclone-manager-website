@@ -30,7 +30,7 @@ Requirements depend on the edition, platform and operations you use. For example
 
 ### How do I set up my first cloud remote?
 
-Open **+** and choose **Quick Remote** or **Detailed Remote**. Select a provider and follow its authentication steps. [Remote management](remote-management.md) covers OAuth and advanced provider options.
+Open **+**, choose **Add New Remote** and select a provider. Enter a name, select **Create** and follow its sign-in steps. [Remote management](remote-management.md) covers OAuth and advanced provider options.
 
 ### Where is my configuration stored?
 
@@ -38,7 +38,7 @@ Rclone uses `rclone.conf` for storage connections. On first run you can select t
 
 ### How do I encrypt my cloud storage?
 
-Use a [Rclone crypt remote](https://rclone.org/crypt/) to encrypt files before storing them on the underlying remote. To protect credentials saved in `rclone.conf`, use [configuration encryption](remote-management.md#7-securing-your-configuration-encryption).
+Use a [Rclone crypt remote](https://rclone.org/crypt/) to encrypt files before storing them on the underlying remote. To protect credentials saved in `rclone.conf`, use [configuration encryption](remote-management.md#7-encrypt-the-config-file).
 
 ### Can I use multiple accounts for the same provider?
 
