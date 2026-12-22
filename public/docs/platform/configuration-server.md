@@ -58,6 +58,13 @@ paths when moving an existing installation.
 
 - **TLS Cert & Key**: Paths to your `.pem` certificate and private key. Both are required; together they enable HTTPS.
 
+### Windows: VSS snapshots and Sync before sign-in
+
+On a Windows host, Sync and Copy profiles of the server can read their sources from a VSS snapshot, and a one-way Sync can run at boot before anyone signs in. See [Windows: snapshots and Sync before sign-in](../user-guide/sync-and-transfer.md#windows-snapshots-and-sync-before-sign-in).
+
+- **VSS**: run the server from the MSI installation under Program Files. An administrator sets up the helper once for the account that runs the server with `rclone-manager-server.exe --install-vss-helper <SID>`; the web UI cannot set it up. See the [VSS helper guide](https://github.com/Zarestia-Dev/rclone-manager/blob/master/backend/core/resources/vss/README.md).
+- **Boot Sync**: open the web UI over `https://` and set a username and password. Without TLS, **Set up boot Sync** is not shown; without authentication, the server refuses to prepare the task. See the [boot Sync guide](https://github.com/Zarestia-Dev/rclone-manager/blob/master/backend/core/resources/windows-boot-sync.md).
+
 ### Persistence (Paths)
 
 - **Data Dir**: Internal database, settings and the downloaded `rclone` binary.

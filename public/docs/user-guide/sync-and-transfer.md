@@ -77,13 +77,26 @@ With **Delete files and empty folders**, a folder that a filter rule excludes is
 
 ### Read from a Windows snapshot (VSS)
 
-On Windows, a Sync or Copy profile that uses the local Rclone engine can read its local sources from a Volume Shadow Copy: **Read from a Windows snapshot (VSS)**. Files that another program keeps open or locked are copied as they were at one moment. If the snapshot cannot be created, the job stops; it never falls back to the live files. Unsaved data in open applications is not in the snapshot.
+On Windows, a Sync or Copy profile that uses the local Rclone engine can read its local sources from a Volume Shadow Copy: **Read from a Windows snapshot (VSS)**, below the source and destination paths. Files that another program keeps open or locked are copied as they were at one moment. If the snapshot cannot be created, the job stops; it never falls back to the live files. Unsaved data in open applications is not in the snapshot.
 
-The destination must be on a fixed local drive; network and cloud destinations are not available with VSS. The first time, select **Enable VSS helper** and confirm the administrator prompt. The helper only creates and removes its own snapshots. For the server, an administrator sets up the helper for the account that runs it: see the [VSS helper guide](https://github.com/Zarestia-Dev/rclone-manager/blob/master/backend/core/resources/vss/README.md).
+<img width="680" alt="A Sync profile from C:\Users\Public\Documents to C:\Users\Public\Backups, with the Read from a Windows snapshot (VSS) switch below the paths" src="../assets/windows-vss.webp" />
+
+The destination must be on a fixed local drive; network and cloud destinations are not available with VSS. VSS needs a small helper that only creates and removes its own snapshots, and it is set up once for each Windows account. When you turn the switch on before the helper is set up, a note under it says what to do:
+
+- **Desktop app:** select **Enable VSS helper** in the note and confirm the administrator prompt.
+- **Server:** the web UI cannot set up the helper. An administrator runs the server executable once with `--install-vss-helper` and the SID of the account that runs the server; see the [VSS helper guide](https://github.com/Zarestia-Dev/rclone-manager/blob/master/backend/core/resources/vss/README.md).
+
+Once the helper is set up, the switch shows **VSS helper enabled**. Both need a copy of the app under Program Files that only administrators can change, such as the one the MSI installs. With a copy anywhere else, for example an extracted ZIP or the server's per-user setup, the note says _Run VSS setup from a trusted copy under Program Files with administrator-controlled permissions_ instead.
 
 ### Sync before Windows sign-in
 
-A saved one-way Sync profile on a Windows x64 computer can run at boot, before anyone signs in, through a scheduled task: open the profile and choose **Set up boot Sync**. The task uses a separate encrypted Rclone config with only the remotes this profile needs, because it runs while the app's vault is locked. An administrator imports the task in Task Scheduler.
+A saved one-way Sync profile on a Windows x64 computer can run at boot, before anyone signs in, through a scheduled task: open the profile and choose **Set up boot Sync**. The task uses a separate encrypted Rclone config with only the remotes this profile needs, because it runs while the app's vault is locked. Enter the path of that config (or choose the file with the folder button) and its password, then select **Approve and prepare task**; the app writes the task file, and an administrator imports it in Task Scheduler.
+
+<img width="680" alt="Sync before Windows sign-in with fields for the dedicated rclone configuration path and password, a warning to check the remotes, and Approve and prepare task" src="../assets/windows-boot-sync.webp" />
+
+After that, the profile lists the task file, the Windows account SID, the program and its arguments, each with a copy button, so the administrator can compare them with the imported task. Under the title it shows whether the approval is current and how the last run ended; **Refresh status** reads them again, and a problem, such as a changed task, shows as a warning above the list.
+
+On the server, **Set up boot Sync** appears only when the web UI is opened over `https://`, and the server must also require a username and password (`--tls-cert`, `--tls-key`, `--user` and `--pass`; see [Server configuration](../platform/configuration-server.md#security-httpstls)). Over plain `http://` the panel asks for HTTPS instead.
 
 > [!IMPORTANT]
 > Read the [boot Sync guide](https://github.com/Zarestia-Dev/rclone-manager/blob/master/backend/core/resources/windows-boot-sync.md) before you set it up. A remote name in the separate config can point to other storage than the same name in your main config, and Sync deletes files at the destination.
