@@ -91,6 +91,8 @@ Some providers ask more questions while the remote is created, as the Rclone CLI
 
 Unlike the CLI, the dialog does not ask whether you want to edit advanced settings at the end.
 
+Google Drive is set up with Rclone's default answers. To choose a Shared Drive instead of My Drive, turn on **Step-by-step setup** as described in [Shared Drives and Combined Remotes](shared-drives.md).
+
 ---
 
 ## 4. Edit a remote
@@ -152,6 +154,7 @@ The config file editor (**Edit the rclone config file** in **Backend Management*
 
 ## Related documentation
 
+- [Shared Drives and Combined Remotes](shared-drives.md)
 - [File Browser](file-browser.md)
 - [Config File Editor](config-file-editor.md)
 - [Sync & Transfer Jobs](sync-and-transfer.md)

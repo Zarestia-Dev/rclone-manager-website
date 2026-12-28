@@ -21,6 +21,7 @@
 ## User Guide {icon=menu_book, description="Learn how to use RClone Manager effectively"}
 
 - [Remote Management](user-guide/remote-management.md) {description="Learn how to manage remotes, run sync/copy jobs, and more", icon=folder_shared}
+- [Shared Drives & Combined Remotes](user-guide/shared-drives.md) {description="Use Google Shared Drives and put several remotes in one tree", icon=group_work}
 - [File Browser](user-guide/file-browser.md) {description="Browse, copy, upload and download files, and open them in the viewer", icon=folder_open}
 - [Config File Editor](user-guide/config-file-editor.md) {description="Edit rclone.conf in the app, also on a remote backend", icon=edit_note}
 - [Settings](user-guide/settings.md) {description="Preferences, Rclone flags and settings from the environment", icon=settings}
